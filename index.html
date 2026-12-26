@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0D0D" />
+  <title>TK Elektrik Elektronik &amp; Solar - İş Planı ve Teklif</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <!-- html2pdf.js for real PDF generation & WhatsApp file sharing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #0D0D0D;
+      --surface: #161618;
+      --card: #1C1C1E;
+      --card-hover: #252528;
+      --gold: #D4AF37;
+      --gold-light: #F3D172;
+      --gold-dark: #B88A1E;
+      --text: #F5F5F7;
+      --muted: #9A9A9E;
+      --border: #2C2C2E;
+      --success: #30D158;
+      --warning: #FFD60A;
+      --danger: #FF453A;
+      --info: #0A84FF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    /* Alarm Banner */
+    #alarmBanner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #1E1A0E, #2C230D);
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 14px;
+      transform: translateY(-120%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #alarmBanner.show { transform: translateY(0); }
+    .alarm-content { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .alarm-icon { font-size: 24px; animation: ring 1.2s ease-in-out infinite; }
+    @keyframes ring {
+      0%, 100% { transform: rotate(0); }
+      15% { transform: rotate(15deg); }
+      30% { transform: rotate(-15deg); }
+      45% { transform: rotate(10deg); }
+      60% { transform: rotate(-10deg); }
+    }
+    .alarm-text h4 { font-size: 14px; color: var(--gold-light); margin-bottom: 2px; }
+    .alarm-text p { font-size: 13px; color: var(--text); }
+    .alarm-actions { display: flex; gap: 8px; }
+    .alarm-actions button { flex: 1; padding: 8px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-alarm-ok { background: var(--gold); color: #000; }
+    .btn-alarm-snooze { background: #2C2C2E; color: var(--text); border: 1px solid var(--border); }
+    .btn-alarm-view { background: transparent; color: var(--gold-light); border: 1px solid var(--gold); }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 13, 13, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 44px; height: 44px; flex-shrink: 0; }
+    .brand-info h1 { font-size: 16px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.3px; }
+    .brand-info p { font-size: 11px; color: var(--muted); }
+    .bell-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--gold);
+      width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 18px; cursor: pointer; position: relative;
+    }
+    .bell-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+    .bell-dot.granted { background: var(--success); }
+
+    /* Main Container */
+    main { padding: 16px; max-width: 680px; margin: 0 auto; }
+    .section-title {
+      font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--gold); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Reminder Strip */
+    .reminder-strip {
+      background: linear-gradient(135deg, #1E1A10, #161618);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px; padding: 12px; margin-bottom: 16px;
+    }
+    .reminder-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 13px;
+    }
+    .reminder-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .reminder-badge { background: rgba(212, 175, 55, 0.15); color: var(--gold-light); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+
+    /* Search & Filter */
+    .search-box {
+      width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 12px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    .search-box:focus { border-color: var(--gold); }
+    .filter-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+    /* Job Card */
+    .job-card {
+      background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--gold);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .job-card.done { border-left-color: var(--success); opacity: 0.72; }
+    .job-card.progress { border-left-color: var(--info); }
+    .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .job-title { font-size: 16px; font-weight: 700; color: var(--text); }
+    .job-card.done .job-title { text-decoration: line-through; color: var(--muted); }
+    .job-price { font-size: 15px; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
+    .job-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+    .job-notes { font-size: 12px; color: #CFCFD4; background: rgba(255, 255, 255, 0.04); padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; }
+    .job-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #2C2C2E; color: var(--text); }
+    .badge-status-Bekliyor { background: rgba(255, 214, 10, 0.15); color: var(--warning); }
+    .badge-status-Devam { background: rgba(10, 132, 255, 0.15); color: var(--info); }
+    .badge-status-Tamamlandı { background: rgba(48, 209, 88, 0.15); color: var(--success); }
+    .badge-rem { background: rgba(212, 175, 55, 0.16); color: var(--gold-light); }
+    .job-actions { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .action-btn {
+      background: #252528; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .action-btn.done-btn { color: var(--success); }
+    .action-btn.del-btn { color: var(--danger); }
+    .action-btn.cal-btn { color: var(--gold-light); }
+
+    /* Calendar Groups */
+    .date-header {
+      background: rgba(212, 175, 55, 0.12); border-left: 3px solid var(--gold);
+      color: var(--gold-light); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 700; margin: 16px 0 10px;
+    }
+
+    /* Summary Grid */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+    .stat-card.highlight { grid-column: span 2; background: linear-gradient(135deg, #211B0D, #161618); border-color: rgba(212, 175, 55, 0.45); }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--gold-light); margin-bottom: 4px; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .panel-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .panel-box h3 { font-size: 14px; color: var(--gold-light); margin-bottom: 10px; }
+    .btn-block { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold-dark)); color: #000; }
+    .btn-green { background: #10B981; color: #fff; }
+    .btn-wa { background: #25D366; color: #000; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(255, 69, 58, 0.15); color: var(--danger); border: 1px solid rgba(255, 69, 58, 0.3); }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+
+    /* FAB */
+    .fab {
+      position: fixed; right: 18px; bottom: calc(82px + env(safe-area-inset-bottom));
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      color: #000; border: none; font-size: 28px; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.45);
+      cursor: pointer; z-index: 200; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(22, 22, 24, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex;
+      padding-bottom: env(safe-area-inset-bottom); z-index: 150;
+    }
+    .nav-btn {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      padding: 10px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn span.icon { font-size: 18px; }
+    .nav-btn.active { color: var(--gold-light); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+      z-index: 500; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface); border-top: 2px solid var(--gold);
+      border-radius: 20px 20px 0 0; width: 100%; max-width: 680px;
+      max-height: 92vh; overflow-y: auto; padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h2 { font-size: 17px; color: var(--gold-light); }
+    .close-btn { background: #2C2C2E; border: none; color: var(--text); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+    .form-group { margin-bottom: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+
+    /* Quote Item Card */
+    .q-item-row {
+      background: #1E1E21; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .q-item-info { flex: 1; }
+    .q-item-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .q-item-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .q-item-total { font-size: 13.5px; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
+    .q-item-btns { display: flex; gap: 4px; }
+    .q-icon-btn {
+      background: #2C2C2E; border: none; color: var(--text); padding: 6px 8px;
+      border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    .q-icon-btn.del { color: var(--danger); }
+
+    /* ============================================= */
+    /* QUOTE PREVIEW PAPER (Exact match to sample!)  */
+    /* ============================================= */
+    #quotePreviewModal .modal-sheet {
+      background: #2C2C2E;
+      padding: 12px;
+      max-height: 96vh;
+      border-top: 2px solid var(--gold);
+    }
+    .quote-paper {
+      background: #FFFFFF;
+      color: #1A1A1A;
+      border-radius: 6px;
+      padding: 20px 18px;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      margin-bottom: 14px;
+    }
+    .qp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 2.5px solid #0E7490;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .qp-brand { display: flex; align-items: center; gap: 10px; }
+    .qp-logo { width: 52px; height: 52px; flex-shrink: 0; }
+    .qp-brand-text h2 { font-size: 14.5px; font-weight: 800; color: #111827; letter-spacing: 0.2px; }
+    .qp-brand-text p { font-size: 10px; color: #6B7280; margin-top: 2px; }
+    .qp-title-box { text-align: right; flex-shrink: 0; }
+    .qp-title-box h3 { font-size: 14px; font-weight: 800; color: #0284C7; letter-spacing: 0.3px; }
+    .qp-title-box p { font-size: 10.5px; color: #6B7280; margin-top: 2px; }
+
+    .qp-customer-box {
+      background: #F3F4F6;
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 11.5px;
+      color: #1F2937;
+    }
+    .qp-customer-box strong { font-weight: 700; color: #111827; }
+    .qp-customer-box .sub { color: #6B7280; margin-top: 3px; font-size: 11px; }
+
+    .qp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 11px;
+    }
+    .qp-table thead th {
+      background: #1F2937;
+      color: #FFFFFF;
+      padding: 7px 6px;
+      text-align: left;
+      font-weight: 700;
+    }
+    .qp-table thead th.num, .qp-table tbody td.num { text-align: right; }
+    .qp-table thead th.ctr, .qp-table tbody td.ctr { text-align: center; }
+    .qp-table tbody td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #E5E7EB;
+      color: #111827;
+    }
+    .qp-table tbody tr:nth-child(even) { background: #F9FAFB; }
+
+    .qp-totals-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+    .qp-totals {
+      width: 210px;
+      font-size: 11.5px;
+    }
+    .qp-t-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 8px;
+      color: #1F2937;
+    }
+    .qp-t-row.grand {
+      background: #10B981;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 12.5px;
+      border-radius: 3px;
+      margin-top: 4px;
+      padding: 7px 8px;
+    }
+    .qp-notes {
+      font-size: 10.5px;
+      color: #374151;
+      border-top: 1px solid #E5E7EB;
+      padding-top: 10px;
+      min-height: 36px;
+      white-space: pre-wrap;
+    }
+    .qp-notes strong { color: #111827; }
+
+    .preview-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .preview-actions .full { grid-column: span 2; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: calc(90px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      background: #252528; border: 1px solid var(--gold); color: var(--text);
+      padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Print Styles (clean PDF save from phone) */
+    @media print {
+      body * { visibility: hidden; }
+      #quotePreviewModal, #quotePreviewModal * { visibility: visible; }
+      #quotePreviewModal {
+        position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; display: block !important;
+      }
+      #quotePreviewModal .modal-sheet {
+        background: #fff !important; border: none !important; padding: 0 !important; max-height: none !important;
+      }
+      .quote-paper { box-shadow: none !important; border-radius: 0 !important; padding: 12mm !important; }
+      .preview-actions, .modal-header { display: none !important; }
+    }
+  
+    /* Sub-tabs inside Quote section */
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: var(--card); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+    .sub-tab { flex: 1; background: transparent; border: none; color: var(--muted); padding: 9px 6px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .sub-tab.active { background: var(--gold); color: #000; }
+
+    /* Compact list items for Catalog & Customers */
+    .list-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .list-row-info { flex: 1; min-width: 0; }
+    .list-row-title { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .list-row-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+    /* History strip on Today tab */
+    .history-box { margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .history-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12.5px; }
+    .history-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .history-row-left { flex: 1; min-width: 0; }
+    .history-row-title { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-row-meta { font-size: 11px; color: var(--muted); }
+    .history-row-price { font-weight: 700; color: var(--success); margin-left: 8px; white-space: nowrap; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Slide-down Alarm Banner -->
+  <div id="alarmBanner">
+    <div class="alarm-content">
+      <div class="alarm-icon">🔔</div>
+      <div class="alarm-text">
+        <h4 id="alarmTitle">Hatırlatma Zamanı!</h4>
+        <p id="alarmDesc">Randevu saatiniz geldi.</p>
+      </div>
+    </div>
+    <div class="alarm-actions">
+      <button class="btn-alarm-ok" onclick="dismissAlarm()">Tamam</button>
+      <button class="btn-alarm-snooze" onclick="snoozeAlarm()">10 Dk Ertele</button>
+      <button class="btn-alarm-view" onclick="viewAlarmJob()">İşi Gör</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F3D172" />
+            <stop offset="50%" stop-color="#D4AF37" />
+            <stop offset="100%" stop-color="#9A7213" />
+          </linearGradient>
+          <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100" fill="none" />
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="#0B0B0C" stroke="url(#goldGrad)" stroke-width="4" />
+        <path d="M 15,125 Q 65,155 115,188 Q 55,192 22,148 Z" fill="none" stroke="url(#goldGrad)" stroke-width="1.8" opacity="0.8" />
+        <path d="M 18,136 Q 62,162 100,192" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.6" />
+        <path d="M 26,148 Q 58,170 86,193" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.5" />
+        <text fill="url(#goldGrad)" font-size="13.5" font-weight="700" letter-spacing="2.8" font-family="Georgia, serif">
+          <textPath href="#topArc" startOffset="50%" text-anchor="middle">ELEKTRİK &amp; ELEKTRONİK</textPath>
+        </text>
+        <text x="80" y="128" fill="url(#goldGrad)" font-family="Georgia, 'Times New Roman', serif" font-size="94" font-weight="bold" text-anchor="middle">T</text>
+        <text x="122" y="142" fill="url(#goldGrad)" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="bold" text-anchor="middle">K</text>
+      </svg>
+      <div class="brand-info">
+        <h1>TK Elektrik Elektronik &amp; Solar</h1>
+        <p>İş Planı &amp; Fiyat Teklifi Sistemi</p>
+      </div>
+    </div>
+    <button class="bell-btn" onclick="requestNotifPermission()" title="Bildirim İzni">
+      🔔<span id="bellDot" class="bell-dot"></span>
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main id="appContent"></main>
+
+  <!-- Floating Add Button (Job) -->
+  <button id="fabBtn" class="fab" onclick="openModal()" aria-label="Yeni İş Ekle">+</button>
+
+  <!-- Bottom Navigation (5 Tabs) -->
+  <nav>
+    <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+      <span class="icon">📋</span>Bugün
+    </button>
+    <button class="nav-btn" data-tab="all" onclick="switchTab('all')">
+      <span class="icon">📁</span>Tümü
+    </button>
+    <button class="nav-btn" data-tab="quote" onclick="switchTab('quote')">
+      <span class="icon">🧾</span>Teklif
+    </button>
+    <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <span class="icon">📅</span>Takvim
+    </button>
+    <button class="nav-btn" data-tab="summary" onclick="switchTab('summary')">
+      <span class="icon">📊</span>Özet
+    </button>
+  </nav>
+
+  <!-- Add/Edit Job Modal -->
+  <div id="jobModal" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modalTitle">Yeni İş / Randevu</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <form id="jobForm" onsubmit="saveJob(event)">
+        <input type="hidden" id="jobId" />
+        <div class="form-group">
+          <label>İş Adı *</label>
+          <input type="text" id="title" required placeholder="Örn: Ana Pano Arıza Onarımı" />
+        </div>
+        <div class="form-group">
+          <label>Müşteri / Yer</label>
+          <input type="text" id="customer" placeholder="Örn: Ahmet Yılmaz - Akyurt" />
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Tarih *</label><input type="date" id="date" required /></div>
+          <div class="form-group"><label>Saat *</label><input type="time" id="time" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Ücret (₺)</label><input type="number" id="price" min="0" step="any" placeholder="0" /></div>
+          <div class="form-group">
+            <label>Kategori</label>
+            <select id="category">
+              <option value="Arıza">Arıza</option>
+              <option value="Tesisat">Tesisat</option>
+              <option value="Pano">Pano</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Solar">Solar</option>
+              <option value="Keşif">Keşif</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Durum</label>
+            <select id="status">
+              <option value="Bekliyor">Bekliyor</option>
+              <option value="Devam Ediyor">Devam Ediyor</option>
+              <option value="Tamamlandı">Tamamlandı</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Hatırlatma Zamanı</label>
+            <select id="reminder">
+              <option value="none">Kapalı</option>
+              <option value="0">Randevu saatinde</option>
+              <option value="15">15 dk önce</option>
+              <option value="30">30 dk önce</option>
+              <option value="60">1 saat önce</option>
+              <option value="1440">1 gün önce</option>
+              <option value="morning">O gün sabah 09:00</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notlar</label>
+          <textarea id="notes" rows="2" placeholder="Malzeme listesi, telefon no vb."></textarea>
+        </div>
+        <button type="submit" class="btn-block btn-gold">Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Quote Product Modal (4-row for bulk manual entry) -->
+  <div id="qItemModal" class="modal-overlay" onclick="if(event.target===this) closeQItemModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="qItemModalTitle">Ürün / Hizmet Ekle</h2>
+        <button class="close-btn" onclick="closeQItemModal()">&times;</button>
+      </div>
+      <form id="qItemForm" onsubmit="saveQItem(event)">
+        <input type="hidden" id="qItemIndex" value="-1" />
+        <div id="qItemRowsContainer"></div>
+        <button type="submit" class="btn-block btn-gold" style="margin-top:6px;">Listeye Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quote Preview Modal (Exact Match to Sample PDF) -->
+  <div id="quotePreviewModal" class="modal-overlay" onclick="if(event.target===this) closeQuotePreview()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Teklif Ön İzleme</h2>
+        <button class="close-btn" onclick="closeQuotePreview()">&times;</button>
+      </div>
+      <div id="quotePaperContent" class="quote-paper"></div>
+      <div class="preview-actions">
+        <button class="btn-block btn-wa full" onclick="sendQuoteWhatsApp()">💬 WhatsApp ile Gönder</button>
+        <button class="btn-block btn-green" onclick="printQuotePDF()">📄 PDF Olarak Kaydet</button>
+        <button class="btn-block btn-outline" onclick="saveQuoteToPhone()">💾 Telefona Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Add/Edit Catalog Product Modal -->
+  <div id="catalogModal" class="modal-overlay" onclick="if(event.target===this) closeCatalogModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="catalogModalTitle">Ürün Listesine Ekle</h2>
+        <button class="close-btn" onclick="closeCatalogModal()">&times;</button>
+      </div>
+      <form id="catalogForm" onsubmit="saveCatalogForm(event)">
+        <input type="hidden" id="catIndex" value="-1" />
+        <div class="form-group">
+          <label>Ürün / Hizmet Adı *</label>
+          <input type="text" id="catDesc" required placeholder="Örn: 3x2.5 NYM Kablo" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Birim</label>
+            <select id="catUnit">
+              <option value="Adet">Adet</option>
+              <option value="Metre">Metre</option>
+              <option value="Takım">Takım</option>
+              <option value="Kutu">Kutu</option>
+              <option value="Kg">Kg</option>
+              <option value="Saat">Saat</option>
+              <option value="Hizmet">Hizmet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Birim Fiyat (TL) *</label>
+            <input type="number" id="catPrice" step="any" min="0" required placeholder="0,00" />
+          </div>
+        </div>
+        <button type="submit" class="btn-block btn-gold">Ürünü Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Customer Modal -->
+  <div id="customerModal" class="modal-overlay" onclick="if(event.target===this) closeCustomerModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="customerModalTitle">Müşteri Listesine Ekle</h2>
+        <button class="close-btn" onclick="closeCustomerModal()">&times;</button>
+      </div>
+      <form id="customerForm" onsubmit="saveCustomerForm(event)">
+        <input type="hidden" id="custIndex" value="-1" />
+        <div class="form-group">
+          <label>Müşteri / Firma Adı *</label>
+          <input type="text" id="custName" required placeholder="Örn: Ahmet Yılmaz / ABC İnşaat" />
+        </div>
+        <div class="form-group">
+          <label>İletişim / Adres</label>
+          <input type="text" id="custContact" placeholder="Telefon veya adres" />
+        </div>
+        <button type="submit" class="btn-block btn-gold">Müşteriyi Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Picker Modal (Choose Product from Catalog or Customer from Directory) -->
+  <div id="pickerModal" class="modal-overlay" onclick="if(event.target===this) closePickerModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="pickerModalTitle">Listeden Seç</h2>
+        <button class="close-btn" onclick="closePickerModal()">&times;</button>
+      </div>
+      <input type="text" id="pickerSearch" class="search-box" placeholder="Ara..." oninput="renderPickerList()" />
+      <div id="pickerListContainer" style="max-height: 55vh; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- Autocomplete Datalists -->
+  <datalist id="customerSuggestions"></datalist>
+  <datalist id="productSuggestions"></datalist>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'tk_elektrik_jobs_v1';
+    const QUOTE_KEY = 'tk_elektrik_quote_v2';
+    const CATALOG_KEY = 'tk_elektrik_catalog_v1';
+    const CUSTOMERS_KEY = 'tk_elektrik_customers_v1';
+    let currentTab = 'today';
+    let filterStatus = 'Tümü';
+    let searchQuery = '';
+    let quoteSubTab = 'form';
+    let catSearch = '';
+    let custSearch = '';
+    let calFilter = 'Tümü';
+    let activePickerType = 'product';
+    let activeAlarmJobId = null;
+    let notifiedSet = new Set();
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDateDot(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatTL(num) {
+      return Number(num || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function loadJobs() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const today = getTodayISO();
+        const sample = [
+          { id: 'sample-1', title: 'Ana Pano Sigorta Değişimi (Örnek)', customer: 'Merkez İş Yeri', date: today, time: '10:30', price: 1850, category: 'Pano', status: 'Bekliyor', reminder: '30', notes: '3x32A kaçak akım rölesi kontrol edilecek.', snoozeUntil: null },
+          { id: 'sample-2', title: 'Güneş Paneli İnvertör Kontrolü (Örnek)', customer: 'Örnek Müşteri - Akyurt', date: today, time: '15:00', price: 2500, category: 'Solar', status: 'Devam Ediyor', reminder: '15', notes: 'Akü bağlantı ve voltaj ölçümü yapılacak.', snoozeUntil: null }
+        ];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
+        return sample;
+      }
+      try { return JSON.parse(raw); } catch { return []; }
+    }
+
+    function loadQuote() {
+      const raw = localStorage.getItem(QUOTE_KEY);
+      if (!raw) {
+        const def = {
+          customer: '',
+          contact: '',
+          date: getTodayISO(),
+          vatRate: 20,
+          notes: '',
+          items: []
+        };
+        localStorage.setItem(QUOTE_KEY, JSON.stringify(def));
+        return def;
+      }
+      try { return JSON.parse(raw); } catch { return { customer: '', contact: '', date: getTodayISO(), vatRate: 20, notes: '', items: [] }; }
+    }
+
+    function loadCatalog() {
+      try { return JSON.parse(localStorage.getItem(CATALOG_KEY)) || []; } catch { return []; }
+    }
+    function loadCustomers() {
+      try { return JSON.parse(localStorage.getItem(CUSTOMERS_KEY)) || []; } catch { return []; }
+    }
+
+    let jobs = loadJobs();
+    let quote = loadQuote();
+    let catalog = loadCatalog();
+    let customers = loadCustomers();
+
+    function saveJobsToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs)); }
+    function saveQuoteToStorage() { localStorage.setItem(QUOTE_KEY, JSON.stringify(quote)); }
+    function saveCatalogToStorage() { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); updateDatalists(); }
+    function saveCustomersToStorage() { localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers)); updateDatalists(); }
+
+    function updateDatalists() {
+      const cList = document.getElementById('customerSuggestions');
+      if (cList) {
+        cList.innerHTML = customers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.contact || '')}</option>`).join('');
+      }
+      const pList = document.getElementById('productSuggestions');
+      if (pList) {
+        pList.innerHTML = catalog.map(p => `<option value="${escapeHtml(p.desc)}">${p.unit} • ${formatTL(p.price)} TL</option>`).join('');
+      }
+    }
+
+    function autoFillCustomer(val) {
+      quote.customer = val;
+      const found = customers.find(c => c.name.toLowerCase() === val.trim().toLowerCase());
+      if (found && found.contact) {
+        quote.contact = found.contact;
+        const contactInput = document.getElementById('qContactInput');
+        if (contactInput) contactInput.value = found.contact;
+      }
+      saveQuoteToStorage();
+    }
+
+    function autoFillProduct(val) {
+      const found = catalog.find(p => p.desc.toLowerCase() === val.trim().toLowerCase());
+      if (found) {
+        document.getElementById('qiUnit').value = found.unit || 'Adet';
+        document.getElementById('qiPrice').value = found.price;
+      }
+    }
+
+    function upsertCatalogItem(item) {
+      const idx = catalog.findIndex(p => p.desc.toLowerCase() === item.desc.toLowerCase());
+      if (idx >= 0) {
+        catalog[idx] = { desc: item.desc, unit: item.unit, price: item.price };
+      } else {
+        catalog.push({ desc: item.desc, unit: item.unit, price: item.price });
+      }
+      saveCatalogToStorage();
+    }
+
+    function upsertCustomer(name, contact) {
+      const cleanName = (name || '').trim();
+      if (!cleanName) return;
+      const idx = customers.findIndex(c => c.name.toLowerCase() === cleanName.toLowerCase());
+      if (idx >= 0) {
+        customers[idx] = { name: cleanName, contact: (contact || '').trim() };
+      } else {
+        customers.push({ name: cleanName, contact: (contact || '').trim() });
+      }
+      saveCustomersToStorage();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function formatMoney(num) { return Number(num || 0).toLocaleString('tr-TR') + ' ₺'; }
+    function formatDateTR(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+      return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    }
+    function getReminderLabel(val) {
+      return { none: 'Kapalı', '0': 'Randevu saatinde', '15': '15 dk önce', '30': '30 dk önce', '60': '1 saat önce', '1440': '1 gün önce', morning: 'Sabah 09:00' }[val] || 'Kapalı';
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      document.getElementById('fabBtn').style.display = (tab === 'quote') ? 'none' : 'flex';
+      render();
+    }
+
+    function renderJobCard(j) {
+      const isDone = j.status === 'Tamamlandı';
+      const statusClass = j.status === 'Devam Ediyor' ? 'Devam' : j.status;
+      const cardClass = isDone ? 'done' : (j.status === 'Devam Ediyor' ? 'progress' : '');
+      return `
+        <div class="job-card ${cardClass}">
+          <div class="job-top">
+            <div class="job-title">${escapeHtml(j.title)}</div>
+            <div class="job-price">${formatMoney(j.price)}</div>
+          </div>
+          <div class="job-meta">
+            ${j.customer ? `<span>👤 ${escapeHtml(j.customer)}</span>` : ''}
+            <span>📅 ${formatDateTR(j.date)} • ${j.time}</span>
+          </div>
+          <div class="job-badges">
+            <span class="badge">${j.category}</span>
+            <span class="badge badge-status-${statusClass}">${j.status}</span>
+            ${j.reminder && j.reminder !== 'none' ? `<span class="badge badge-rem">🔔 ${getReminderLabel(j.reminder)}</span>` : ''}
+          </div>
+          ${j.notes ? `<div class="job-notes">${escapeHtml(j.notes)}</div>` : ''}
+          <div class="job-actions">
+            <button class="action-btn done-btn" onclick="toggleDone('${j.id}')">${isDone ? '↩ Geri Al' : '✓ Tamamlandı'}</button>
+            <button class="action-btn" onclick="openModal('${j.id}')">✏️ Düzenle</button>
+            <button class="action-btn cal-btn" onclick="openGoogleCal('${j.id}')">G-Takvim</button>
+            <button class="action-btn cal-btn" onclick="downloadICS('${j.id}')">.ics</button>
+            <button class="action-btn del-btn" onclick="deleteJob('${j.id}')">🗑 Sil</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function getQuoteTotals() {
+      const subTotal = quote.items.reduce((acc, it) => acc + (Number(it.qty) * Number(it.price)), 0);
+      const vatRate = Number(quote.vatRate) || 0;
+      const vatAmount = subTotal * (vatRate / 100);
+      const grandTotal = subTotal + vatAmount;
+      return { subTotal, vatRate, vatAmount, grandTotal };
+    }
+
+    function renderQuoteTab() {
+      const tabsHtml = `
+        <div class="sub-tabs">
+          <button class="sub-tab ${quoteSubTab === 'form' ? 'active' : ''}" onclick="quoteSubTab='form'; render()">🧾 Teklif Formu</button>
+          <button class="sub-tab ${quoteSubTab === 'products' ? 'active' : ''}" onclick="quoteSubTab='products'; render()">📦 Ürünler (${catalog.length})</button>
+          <button class="sub-tab ${quoteSubTab === 'customers' ? 'active' : ''}" onclick="quoteSubTab='customers'; render()">👥 Müşteriler (${customers.length})</button>
+        </div>
+      `;
+
+      if (quoteSubTab === 'products') {
+        const filtered = catalog.map((p, i) => ({ ...p, _idx: i }))
+          .filter(p => !catSearch || p.desc.toLowerCase().includes(catSearch.toLowerCase()));
+        return `
+          <div class="section-title">
+            <span>📦 Kalıcı Ürün Listesi</span>
+            <button class="action-btn cal-btn" onclick="openCatalogModal(-1)">+ Yeni Ürün</button>
+          </div>
+          ${tabsHtml}
+          <input type="text" class="search-box" placeholder="Ürün ara..." value="${escapeHtml(catSearch)}" oninput="catSearch=this.value; render()" />
+          ${filtered.length === 0 ? `<div class="empty-state">Kayıtlı ürün yok. <strong>+ Yeni Ürün</strong> ile kataloğunu oluşturabilirsin.</div>` :
+            filtered.map(p => `
+              <div class="list-row">
+                <div class="list-row-info">
+                  <div class="list-row-title">${escapeHtml(p.desc)}</div>
+                  <div class="list-row-sub">${escapeHtml(p.unit)} • <strong>${formatTL(p.price)} TL</strong></div>
+                </div>
+                <div class="list-row-btns">
+                  <button class="q-icon-btn" onclick="quickAddProductToQuote(${p._idx})" title="Teklife Ekle">➕</button>
+                  <button class="q-icon-btn" onclick="openCatalogModal(${p._idx})" title="Düzenle">✏️</button>
+                  <button class="q-icon-btn del" onclick="deleteCatalogItem(${p._idx})" title="Sil">🗑</button>
+                </div>
+              </div>
+            `).join('')
+          }
+        `;
+      }
+
+      if (quoteSubTab === 'customers') {
+        const filtered = customers.map((c, i) => ({ ...c, _idx: i }))
+          .filter(c => !custSearch || (c.name + ' ' + (c.contact || '')).toLowerCase().includes(custSearch.toLowerCase()));
+        return `
+          <div class="section-title">
+            <span>👥 Kalıcı Müşteri Listesi</span>
+            <button class="action-btn cal-btn" onclick="openCustomerModal(-1)">+ Yeni Müşteri</button>
+          </div>
+          ${tabsHtml}
+          <input type="text" class="search-box" placeholder="Müşteri ara..." value="${escapeHtml(custSearch)}" oninput="custSearch=this.value; render()" />
+          ${filtered.length === 0 ? `<div class="empty-state">Kayıtlı müşteri yok. <strong>+ Yeni Müşteri</strong> ile rehberini oluşturabilirsin.</div>` :
+            filtered.map(c => `
+              <div class="list-row">
+                <div class="list-row-info">
+                  <div class="list-row-title">${escapeHtml(c.name)}</div>
+                  <div class="list-row-sub">${escapeHtml(c.contact || 'İletişim bilgisi yok')}</div>
+                </div>
+                <div class="list-row-btns">
+                  <button class="q-icon-btn" onclick="quickSelectCustomer(${c._idx})" title="Teklife Seç">✓</button>
+                  <button class="q-icon-btn" onclick="openCustomerModal(${c._idx})" title="Düzenle">✏️</button>
+                  <button class="q-icon-btn del" onclick="deleteCustomerItem(${c._idx})" title="Sil">🗑</button>
+                </div>
+              </div>
+            `).join('')
+          }
+        `;
+      }
+
+      const { subTotal, vatRate, vatAmount, grandTotal } = getQuoteTotals();
+      return `
+        <div class="section-title">
+          <span>🧾 Fiyat Teklifi Formu</span>
+          <button class="action-btn del-btn" onclick="resetQuote()">Yeni Teklif</button>
+        </div>
+        ${tabsHtml}
+
+        <div class="panel-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">Müşteri / Firma Bilgileri</h3>
+            <button class="action-btn cal-btn" onclick="openPickerModal('customer')">👥 Listeden Seç</button>
+          </div>
+          <div class="form-group">
+            <label>Müşteri / Firma Adı</label>
+            <input type="text" id="qCustomerInput" list="customerSuggestions" value="${escapeHtml(quote.customer)}" placeholder="Müşteri adı yaz veya listeden seç" oninput="autoFillCustomer(this.value)" />
+          </div>
+          <div class="form-group">
+            <label>İletişim / Adres</label>
+            <input type="text" id="qContactInput" value="${escapeHtml(quote.contact)}" placeholder="Telefon veya adres" oninput="quote.contact=this.value; saveQuoteToStorage()" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Teklif Tarihi</label>
+              <input type="date" value="${quote.date}" oninput="quote.date=this.value; saveQuoteToStorage()" />
+            </div>
+            <div class="form-group">
+              <label>KDV Oranı (%)</label>
+              <select onchange="quote.vatRate=Number(this.value); saveQuoteToStorage(); render()">
+                <option value="0" ${vatRate === 0 ? 'selected' : ''}>%0 (KDV Hariç / Yok)</option>
+                <option value="10" ${vatRate === 10 ? 'selected' : ''}>%10</option>
+                <option value="20" ${vatRate === 20 ? 'selected' : ''}>%20</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px; flex-wrap:wrap;">
+            <h3 style="margin:0;">Ürün &amp; Hizmet Kalemleri (${quote.items.length})</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="action-btn cal-btn" style="padding:7px 10px; font-size:11.5px;" onclick="openPickerModal('product')">📦 Listeden Seç</button>
+              <button class="action-btn" style="padding:7px 10px; font-size:11.5px; color:var(--gold-light); border-color:var(--gold);" onclick="openQItemModal(-1)">+ Manuel Ekle</button>
+            </div>
+          </div>
+          ${quote.items.length === 0 ? `<div class="empty-state" style="padding:20px 10px;">Henüz ürün eklenmedi. <strong>Listeden Seç</strong> veya <strong>+ Manuel Ekle</strong> butonuyla kalem ekleyebilirsin.</div>` :
+            quote.items.map((it, idx) => `
+              <div class="q-item-row">
+                <div class="q-item-info">
+                  <div class="q-item-name">${idx + 1}. ${escapeHtml(it.desc)}</div>
+                  <div class="q-item-sub">${it.qty} ${it.unit} &times; ${formatTL(it.price)} TL</div>
+                </div>
+                <div class="q-item-total">${formatTL(it.qty * it.price)} TL</div>
+                <div class="q-item-btns">
+                  <button class="q-icon-btn" onclick="openQItemModal(${idx})" title="Düzenle">✏️</button>
+                  <button class="q-icon-btn del" onclick="deleteQItem(${idx})" title="Sil">🗑</button>
+                </div>
+              </div>
+            `).join('')
+          }
+          <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:10px; font-size:13px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:var(--muted);">
+              <span>Ara Toplam:</span><span>${formatTL(subTotal)} TL</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--muted);">
+              <span>KDV (%${vatRate}):</span><span>${formatTL(vatAmount)} TL</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:#10B981;">
+              <span>GENEL TOPLAM:</span><span>${formatTL(grandTotal)} TL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Notlar &amp; Ödeme Şartları</h3>
+          <textarea rows="2" placeholder="Örn: Teklifimiz 7 gün geçerlidir. %50 peşin, %50 iş tesliminde." oninput="quote.notes=this.value; saveQuoteToStorage()">${escapeHtml(quote.notes)}</textarea>
+        </div>
+
+        <button class="btn-block btn-gold" onclick="openQuotePreview()">👁 Teklifi Ön İzle &amp; Gönder</button>
+      `;
+    }
+
+    function openCatalogModal(idx = -1) {
+      document.getElementById('catalogForm').reset();
+      document.getElementById('catIndex').value = idx;
+      if (idx >= 0 && catalog[idx]) {
+        document.getElementById('catalogModalTitle').textContent = 'Ürünü Düzenle';
+        document.getElementById('catDesc').value = catalog[idx].desc;
+        document.getElementById('catUnit').value = catalog[idx].unit || 'Adet';
+        document.getElementById('catPrice').value = catalog[idx].price;
+      } else {
+        document.getElementById('catalogModalTitle').textContent = 'Ürün Listesine Ekle';
+      }
+      document.getElementById('catalogModal').classList.add('open');
+    }
+    function closeCatalogModal() { document.getElementById('catalogModal').classList.remove('open'); }
+    function saveCatalogForm(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('catIndex').value);
+      const item = {
+        desc: document.getElementById('catDesc').value.trim(),
+        unit: document.getElementById('catUnit').value,
+        price: Number(document.getElementById('catPrice').value) || 0
+      };
+      if (idx >= 0) { catalog[idx] = item; showToast('Ürün güncellendi'); }
+      else { catalog.push(item); showToast('Ürün listeye eklendi'); }
+      saveCatalogToStorage(); closeCatalogModal(); render();
+    }
+    function deleteCatalogItem(idx) {
+      if (!confirm('Bu ürünü listeden silmek istediğine emin misin?')) return;
+      catalog.splice(idx, 1); saveCatalogToStorage(); render(); showToast('Ürün silindi');
+    }
+    function quickAddProductToQuote(idx) {
+      const p = catalog[idx]; if (!p) return;
+      const ans = prompt(`${p.desc} - Kaç ${p.unit || 'Adet'} eklensin?`, '1');
+      if (ans === null) return;
+      const qty = Number(ans.replace(',', '.')) || 1;
+      quote.items.push({ desc: p.desc, qty: qty, unit: p.unit || 'Adet', price: Number(p.price) || 0 });
+      saveQuoteToStorage(); quoteSubTab = 'form'; render(); showToast(`${p.desc} (${qty} ${p.unit || 'Adet'}) eklendi`);
+    }
+
+    function openCustomerModal(idx = -1) {
+      document.getElementById('customerForm').reset();
+      document.getElementById('custIndex').value = idx;
+      if (idx >= 0 && customers[idx]) {
+        document.getElementById('customerModalTitle').textContent = 'Müşteriyi Düzenle';
+        document.getElementById('custName').value = customers[idx].name;
+        document.getElementById('custContact').value = customers[idx].contact || '';
+      } else {
+        document.getElementById('customerModalTitle').textContent = 'Müşteri Listesine Ekle';
+      }
+      document.getElementById('customerModal').classList.add('open');
+    }
+    function closeCustomerModal() { document.getElementById('customerModal').classList.remove('open'); }
+    function saveCustomerForm(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('custIndex').value);
+      const item = {
+        name: document.getElementById('custName').value.trim(),
+        contact: document.getElementById('custContact').value.trim()
+      };
+      if (idx >= 0) { customers[idx] = item; showToast('Müşteri güncellendi'); }
+      else { customers.push(item); showToast('Müşteri listeye eklendi'); }
+      saveCustomersToStorage(); closeCustomerModal(); render();
+    }
+    function deleteCustomerItem(idx) {
+      if (!confirm('Bu müşteriyi listeden silmek istediğine emin misin?')) return;
+      customers.splice(idx, 1); saveCustomersToStorage(); render(); showToast('Müşteri silindi');
+    }
+    function quickSelectCustomer(idx) {
+      const c = customers[idx]; if (!c) return;
+      quote.customer = c.name; quote.contact = c.contact || '';
+      saveQuoteToStorage(); quoteSubTab = 'form'; render(); showToast(`${c.name} seçildi`);
+    }
+
+    function openPickerModal(type) {
+      activePickerType = type;
+      document.getElementById('pickerSearch').value = '';
+      document.getElementById('pickerModalTitle').textContent = type === 'product' ? 'Ürün Listesinden Seç' : 'Müşteri Listesinden Seç';
+      renderPickerList();
+      document.getElementById('pickerModal').classList.add('open');
+    }
+    function closePickerModal() { document.getElementById('pickerModal').classList.remove('open'); }
+    function renderPickerList() {
+      const q = (document.getElementById('pickerSearch').value || '').toLowerCase();
+      const box = document.getElementById('pickerListContainer');
+      if (activePickerType === 'product') {
+        const list = catalog.map((p, i) => ({ ...p, _idx: i })).filter(p => !q || p.desc.toLowerCase().includes(q));
+        box.innerHTML = list.length === 0 ? `<div class="empty-state" style="padding:24px 10px;">Kayıtlı ürün bulunamadı.</div>` :
+          list.map(p => `
+            <div class="list-row" style="gap:8px;">
+              <div class="list-row-info" style="cursor:pointer;" onclick="pickProduct(${p._idx})">
+                <div class="list-row-title">${escapeHtml(p.desc)}</div>
+                <div class="list-row-sub">${escapeHtml(p.unit)} • <strong>${formatTL(p.price)} TL</strong></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <input type="number" id="pickQty_${p._idx}" value="1" min="0.01" step="any" style="width:62px; padding:7px 6px; text-align:center; font-size:13px;" onclick="event.stopPropagation()" />
+                <button type="button" class="action-btn cal-btn" style="padding:7px 10px; font-size:12px;" onclick="pickProduct(${p._idx})">Ekle +</button>
+              </div>
+            </div>
+          `).join('');
+      } else {
+        const list = customers.map((c, i) => ({ ...c, _idx: i })).filter(c => !q || (c.name + ' ' + (c.contact || '')).toLowerCase().includes(q));
+        box.innerHTML = list.length === 0 ? `<div class="empty-state" style="padding:24px 10px;">Kayıtlı müşteri bulunamadı.</div>` :
+          list.map(c => `
+            <div class="list-row" style="cursor:pointer;" onclick="pickCustomer(${c._idx})">
+              <div class="list-row-info">
+                <div class="list-row-title">${escapeHtml(c.name)}</div>
+                <div class="list-row-sub">${escapeHtml(c.contact || 'İletişim bilgisi yok')}</div>
+              </div>
+              <span style="color:var(--gold-light); font-weight:700; font-size:12px;">Seç ✓</span>
+            </div>
+          `).join('');
+      }
+    }
+    function pickProduct(idx) {
+      const p = catalog[idx]; if (!p) return;
+      const qtyInput = document.getElementById(`pickQty_${idx}`);
+      const qty = qtyInput ? (Number(qtyInput.value) || 1) : 1;
+      const existingIdx = quote.items.findIndex(it => it.desc.toLowerCase() === p.desc.toLowerCase() && Number(it.price) === Number(p.price));
+      if (existingIdx >= 0) {
+        quote.items[existingIdx].qty = Number(quote.items[existingIdx].qty) + qty;
+        showToast(`${p.desc} (${qty} ${p.unit || 'Adet'} daha eklendi)`);
+      } else {
+        quote.items.push({ desc: p.desc, qty: qty, unit: p.unit || 'Adet', price: Number(p.price) || 0 });
+        showToast(`${p.desc} (${qty} ${p.unit || 'Adet'}) eklendi`);
+      }
+      saveQuoteToStorage(); closePickerModal(); render();
+    }
+    function pickCustomer(idx) {
+      const c = customers[idx]; if (!c) return;
+      quote.customer = c.name; quote.contact = c.contact || '';
+      saveQuoteToStorage(); closePickerModal(); render(); showToast(`${c.name} seçildi`);
+    }
+
+    function buildQItemRowHtml(r, data = {}) {
+      const unit = data.unit || 'Adet';
+      const units = ['Adet','Metre','Takım','Kutu','Kg','Saat','Hizmet'];
+      const unitOpts = units.map(u => `<option value="${u}" ${u === unit ? 'selected' : ''}>${u}</option>`).join('');
+      return `
+        <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
+          <div style="font-size:11px; font-weight:700; color:var(--gold-light); margin-bottom:6px;">${r + 1}. Ürün / Hizmet Satırı</div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <input type="text" id="qiDesc_${r}" list="productSuggestions" value="${escapeHtml(data.desc || '')}" placeholder="Ürün adı yaz veya listeden seç..." oninput="autoFillProductRow(${r}, this.value)" />
+          </div>
+          <div class="form-row-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Miktar</label>
+              <input type="number" id="qiQty_${r}" step="any" min="0.01" value="${data.qty !== undefined ? data.qty : 1}" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Birim</label>
+              <select id="qiUnit_${r}">${unitOpts}</select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>B. Fiyat (TL)</label>
+              <input type="number" id="qiPrice_${r}" step="any" min="0" value="${data.price !== undefined ? data.price : ''}" placeholder="0,00" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function autoFillProductRow(r, val) {
+      const found = catalog.find(p => p.desc.toLowerCase() === val.trim().toLowerCase());
+      if (found) {
+        document.getElementById(`qiUnit_${r}`).value = found.unit || 'Adet';
+        document.getElementById(`qiPrice_${r}`).value = found.price;
+      }
+    }
+
+    function openQItemModal(index = -1) {
+      document.getElementById('qItemIndex').value = index;
+      const box = document.getElementById('qItemRowsContainer');
+      if (index >= 0 && quote.items[index]) {
+        document.getElementById('qItemModalTitle').textContent = 'Ürünü Düzenle';
+        box.innerHTML = buildQItemRowHtml(0, quote.items[index]);
+      } else {
+        document.getElementById('qItemModalTitle').textContent = 'Manuel Ürün Ekle (4 Satır)';
+        box.innerHTML = [0, 1, 2, 3].map(r => buildQItemRowHtml(r)).join('');
+      }
+      document.getElementById('qItemModal').classList.add('open');
+    }
+
+    function closeQItemModal() { document.getElementById('qItemModal').classList.remove('open'); }
+
+    function saveQItem(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('qItemIndex').value);
+      if (idx >= 0) {
+        const desc = (document.getElementById('qiDesc_0').value || '').trim();
+        if (!desc) { showToast('Lütfen ürün adı girin'); return; }
+        const item = {
+          desc,
+          qty: Number(document.getElementById('qiQty_0').value) || 1,
+          unit: document.getElementById('qiUnit_0').value,
+          price: Number(document.getElementById('qiPrice_0').value) || 0
+        };
+        quote.items[idx] = item;
+        upsertCatalogItem(item);
+        showToast('Ürün güncellendi');
+      } else {
+        let added = 0;
+        for (let r = 0; r < 4; r++) {
+          const descEl = document.getElementById(`qiDesc_${r}`);
+          if (!descEl) continue;
+          const desc = descEl.value.trim();
+          if (!desc) continue;
+          const item = {
+            desc,
+            qty: Number(document.getElementById(`qiQty_${r}`).value) || 1,
+            unit: document.getElementById(`qiUnit_${r}`).value,
+            price: Number(document.getElementById(`qiPrice_${r}`).value) || 0
+          };
+          quote.items.push(item);
+          upsertCatalogItem(item);
+          added++;
+        }
+        if (added === 0) { showToast('En az 1 ürün adı girin'); return; }
+        showToast(`${added} ürün eklendi`);
+      }
+      saveQuoteToStorage();
+      closeQItemModal();
+      render();
+    }
+
+    function deleteQItem(idx) {
+      quote.items.splice(idx, 1);
+      saveQuoteToStorage();
+      render();
+      showToast('Ürün silindi');
+    }
+
+    function resetQuote() {
+      if (!confirm('Mevcut teklif temizlenip yeni teklif açılsın mı?')) return;
+      quote = { customer: '', contact: '-', date: getTodayISO(), vatRate: 20, notes: '', items: [] };
+      saveQuoteToStorage();
+      render();
+      showToast('Yeni teklif hazır');
+    }
+
+    function openQuotePreview() {
+      upsertCustomer(quote.customer, quote.contact);
+      const { subTotal, vatRate, vatAmount, grandTotal } = getQuoteTotals();
+      const logoSvg = `
+        <svg class="qp-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="qpGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F3D172" />
+              <stop offset="50%" stop-color="#D4AF37" />
+              <stop offset="100%" stop-color="#9A7213" />
+            </linearGradient>
+            <path id="qpArc" d="M 28,100 A 72,72 0 1,1 172,100" fill="none" />
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="#0B0B0C" stroke="url(#qpGold)" stroke-width="5" />
+          <text fill="url(#qpGold)" font-size="13" font-weight="700" letter-spacing="2.2" font-family="Georgia, serif">
+            <textPath href="#qpArc" startOffset="50%" text-anchor="middle">ELEKTRİK &amp; ELEKTRONİK</textPath>
+          </text>
+          <text x="80" y="128" fill="url(#qpGold)" font-family="Georgia, serif" font-size="94" font-weight="bold" text-anchor="middle">T</text>
+          <text x="122" y="142" fill="url(#qpGold)" font-family="Georgia, serif" font-size="78" font-weight="bold" text-anchor="middle">K</text>
+        </svg>
+      `;
+
+      const rows = quote.items.map((it, i) => `
+        <tr>
+          <td class="ctr">${i + 1}</td>
+          <td>${escapeHtml(it.desc)}</td>
+          <td class="ctr">${it.qty}</td>
+          <td class="ctr">${escapeHtml(it.unit)}</td>
+          <td class="num">${formatTL(it.price)}</td>
+          <td class="num">${formatTL(it.qty * it.price)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('quotePaperContent').innerHTML = `
+        <div class="qp-header">
+          <div class="qp-brand">
+            ${logoSvg}
+            <div class="qp-brand-text">
+              <h2>TK ELEKTRİK ELEKTRONİK &amp; SOLAR</h2>
+              <p>Güneş Enerji Sistemleri | Elektrik Arıza &amp; Tesisat</p>
+            </div>
+          </div>
+          <div class="qp-title-box">
+            <h3>FİYAT TEKLİFİ</h3>
+            <p>Tarih: ${formatDateDot(quote.date)}</p>
+          </div>
+        </div>
+
+        <div class="qp-customer-box">
+          <div><strong>Müşteri / Firma:</strong> ${escapeHtml(quote.customer || '-')}</div>
+          <div class="sub">İletişim / Adres: ${escapeHtml(quote.contact || '-')}</div>
+        </div>
+
+        <table class="qp-table">
+          <thead>
+            <tr>
+              <th class="ctr" style="width:28px;">No</th>
+              <th>Ürün / Hizmet Açıklaması</th>
+              <th class="ctr" style="width:46px;">Miktar</th>
+              <th class="ctr" style="width:48px;">Birim</th>
+              <th class="num" style="width:68px;">B. Fiyat</th>
+              <th class="num" style="width:74px;">Toplam</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || '<tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:14px;">Ürün eklenmedi</td></tr>'}
+          </tbody>
+        </table>
+
+        <div class="qp-totals-wrap">
+          <div class="qp-totals">
+            <div class="qp-t-row"><span>Ara Toplam:</span><strong>${formatTL(subTotal)} TL</strong></div>
+            <div class="qp-t-row"><span>KDV (%${vatRate}):</span><strong>${formatTL(vatAmount)} TL</strong></div>
+            <div class="qp-t-row grand"><span>GENEL TOPLAM:</span><span>${formatTL(grandTotal)} TL</span></div>
+          </div>
+        </div>
+
+        <div class="qp-notes">
+          <strong>Notlar &amp; Ödeme Şartları:</strong><br/>${escapeHtml(quote.notes || '')}
+        </div>
+      `;
+
+      document.getElementById('quotePreviewModal').classList.add('open');
+    }
+
+    function closeQuotePreview() { document.getElementById('quotePreviewModal').classList.remove('open'); }
+
+    function getQuotePdfFileName() {
+      const safeName = (quote.customer || 'Musteri').replace(/[^a-zA-Z0-9ğüşıöçĞÜŞİÖÇ_-]/g, '_');
+      return `TK_Elektrik_Teklif_${safeName}_${quote.date}.pdf`;
+    }
+
+    async function generateQuotePdfBlob() {
+      const element = document.getElementById('quotePaperContent');
+      if (typeof html2pdf === 'undefined') {
+        throw new Error('html2pdf not loaded');
+      }
+      const opt = {
+        margin: [6, 6, 6, 6],
+        filename: getQuotePdfFileName(),
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      return await html2pdf().set(opt).from(element).outputPdf('blob');
+    }
+
+    async function sendQuoteWhatsApp() {
+      const fileName = getQuotePdfFileName();
+      showToast('PDF hazırlanıyor...');
+      try {
+        const pdfBlob = await generateQuotePdfBlob();
+        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+        // Mobile Web Share API: shares the actual PDF file directly to WhatsApp!
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            files: [pdfFile],
+            title: 'TK Elektrik Fiyat Teklifi',
+            text: `TK Elektrik Fiyat Teklifi - ${quote.customer || ''} (${formatDateDot(quote.date)})`
+          });
+          return;
+        }
+
+        // Fallback for browsers that don't support file sharing directly
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast('PDF indirildi! WhatsApp sohbetinden dosya olarak gönderebilirsin.');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return; // User canceled share sheet
+        // Offline / CDN fallback: open print-to-PDF dialog
+        showToast('PDF oluşturmak için yazdırma ekranından "PDF olarak kaydet" seçebilirsin.');
+        setTimeout(() => window.print(), 300);
+      }
+    }
+
+    async function printQuotePDF() {
+      showToast('PDF indiriliyor...');
+      try {
+        const pdfBlob = await generateQuotePdfBlob();
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getQuotePdfFileName();
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast('PDF telefona kaydedildi!');
+      } catch (e) {
+        showToast('Yazdırma ekranında "PDF olarak kaydet" seçebilirsin');
+        setTimeout(() => window.print(), 300);
+      }
+    }
+
+    function saveQuoteToPhone() {
+      const safeName = (quote.customer || 'Musteri').replace(/[^a-zA-Z0-9ğüşıöçĞÜŞİÖÇ_-]/g, '_');
+      const paperHtml = document.getElementById('quotePaperContent').outerHTML;
+      const fullDoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Teklif_${safeName}</title><style>body{font-family:Arial,sans-serif;background:#f3f4f6;padding:12px;margin:0;}.quote-paper{background:#fff;max-width:720px;margin:0 auto;padding:24px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,0.1);}.qp-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:2.5px solid #0E7490;margin-bottom:14px;}.qp-brand{display:flex;align-items:center;gap:10px;}.qp-logo{width:54px;height:54px;}.qp-brand-text h2{font-size:16px;margin:0;color:#111827;}.qp-brand-text p{font-size:11px;margin:2px 0 0;color:#6B7280;}.qp-title-box{text-align:right;}.qp-title-box h3{font-size:15px;margin:0;color:#0284C7;}.qp-title-box p{font-size:11px;margin:2px 0 0;color:#6B7280;}.qp-customer-box{background:#F3F4F6;padding:10px 12px;border-radius:4px;margin-bottom:14px;font-size:12px;}.qp-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px;}.qp-table th{background:#1F2937;color:#fff;padding:8px 6px;text-align:left;}.qp-table td{padding:8px 6px;border-bottom:1px solid #E5E7EB;}.num{text-align:right!important;}.ctr{text-align:center!important;}.qp-totals-wrap{display:flex;justify-content:flex-end;margin-bottom:16px;}.qp-totals{width:230px;font-size:12.5px;}.qp-t-row{display:flex;justify-content:space-between;padding:5px 8px;}.qp-t-row.grand{background:#10B981;color:#fff;font-weight:800;border-radius:4px;padding:8px;margin-top:4px;}.qp-notes{font-size:11.5px;border-top:1px solid #E5E7EB;padding-top:10px;}</style></head><body>${paperHtml}</body></html>`;
+      const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Teklif_${safeName}_${quote.date}.html`;
+      a.click();
+      showToast('Teklif dosyası telefona kaydedildi');
+    }
+
+    function render() {
+      const container = document.getElementById('appContent');
+      const today = getTodayISO();
+
+      if (currentTab === 'today') {
+        const todayJobs = jobs.filter(j => j.date === today).sort((a, b) => a.time.localeCompare(b.time));
+        const remJobs = todayJobs.filter(j => j.reminder !== 'none' && j.status !== 'Tamamlandı');
+        let html = '';
+        if (remJobs.length > 0) {
+          html += `<div class="reminder-strip"><div class="section-title" style="margin-bottom:6px">🔔 Bugünkü Hatırlatmalar (${remJobs.length})</div>`;
+          remJobs.forEach(j => { html += `<div class="reminder-item"><span>${escapeHtml(j.title)}</span><span class="reminder-badge">${j.time} • ${getReminderLabel(j.reminder)}</span></div>`; });
+          html += `</div>`;
+        }
+        html += `<div class="section-title"><span>Bugünkü İşler</span><span>${formatDateTR(today)}</span></div>`;
+        html += todayJobs.length === 0 ? `<div class="empty-state">Bugün için planlanmış iş yok.<br/>Sağ alttaki <strong>+</strong> butonuyla yeni iş ekleyebilirsin.</div>` : todayJobs.map(renderJobCard).join('');
+        const recentDone = jobs.filter(j => j.status === 'Tamamlandı').sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 5);
+        if (recentDone.length > 0) {
+          html += `<div class="history-box"><div class="section-title" style="margin-bottom:6px"><span>✅ Son Tamamlanan İşler (Geçmiş)</span><button class="action-btn" onclick="filterStatus='Tamamlandı'; switchTab('all')">Tümünü Gör</button></div>`;
+          recentDone.forEach(j => {
+            html += `<div class="history-row"><div class="history-row-left"><div class="history-row-title">${escapeHtml(j.title)}</div><div class="history-row-meta">${formatDateTR(j.date)}${j.customer ? ' • ' + escapeHtml(j.customer) : ''}</div></div><div class="history-row-price">${formatMoney(j.price)}</div></div>`;
+          });
+          html += `</div>`;
+        }
+        container.innerHTML = html;
+      } else if (currentTab === 'all') {
+        const statuses = ['Tümü', 'Bekliyor', 'Devam Ediyor', 'Tamamlandı'];
+        let html = `<input type="text" class="search-box" placeholder="İş adı, müşteri veya not ara..." value="${escapeHtml(searchQuery)}" oninput="searchQuery=this.value; render()" /><div class="filter-chips">${statuses.map(s => `<button class="chip ${filterStatus === s ? 'active' : ''}" onclick="filterStatus='${s}'; render()">${s}</button>`).join('')}</div>`;
+        const filtered = jobs.filter(j => (filterStatus === 'Tümü' || j.status === filterStatus) && (!searchQuery || (j.title + ' ' + j.customer + ' ' + j.notes).toLowerCase().includes(searchQuery.toLowerCase()))).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+        html += filtered.length === 0 ? `<div class="empty-state">Aramanıza uygun iş kaydı bulunamadı.</div>` : filtered.map(renderJobCard).join('');
+        container.innerHTML = html;
+      } else if (currentTab === 'quote') {
+        container.innerHTML = renderQuoteTab();
+      } else if (currentTab === 'calendar') {
+        const calModes = ['Tümü', 'Aktif İşler', 'Geçmiş / Tamamlanan'];
+        let html = `<div class="filter-chips">${calModes.map(m => `<button class="chip ${calFilter === m ? 'active' : ''}" onclick="calFilter='${m}'; render()">${m}</button>`).join('')}</div>`;
+        const calJobs = jobs.filter(j => {
+          if (calFilter === 'Aktif İşler') return j.status !== 'Tamamlandı';
+          if (calFilter === 'Geçmiş / Tamamlanan') return j.status === 'Tamamlandı';
+          return true;
+        });
+        const grouped = {};
+        const sortDir = calFilter === 'Geçmiş / Tamamlanan' ? -1 : 1;
+        [...calJobs].sort((a, b) => sortDir * (a.date + a.time).localeCompare(b.date + b.time)).forEach(j => { (grouped[j.date] = grouped[j.date] || []).push(j); });
+        const dates = Object.keys(grouped);
+        html += dates.length === 0 ? `<div class="empty-state">Bu görünümde kayıtlı iş yok.</div>` : dates.map(d => `<div class="date-header">📅 ${formatDateTR(d)} ${d === today ? '(Bugün)' : ''}</div>${grouped[d].map(renderJobCard).join('')}`).join('');
+        container.innerHTML = html;
+      } else if (currentTab === 'summary') {
+        const totalRev = jobs.reduce((acc, j) => acc + (Number(j.price) || 0), 0);
+        const doneCount = jobs.filter(j => j.status === 'Tamamlandı').length;
+        const pendingCount = jobs.filter(j => j.status !== 'Tamamlandı').length;
+        const remCount = jobs.filter(j => j.reminder !== 'none' && j.status !== 'Tamamlandı').length;
+        const permText = ('Notification' in window) ? (Notification.permission === 'granted' ? 'Aktif ✅' : (Notification.permission === 'denied' ? 'Engelli ❌' : 'İzin Bekleniyor')) : 'Desteklenmiyor';
+        container.innerHTML = `
+          <div class="section-title">Genel Özet</div>
+          <div class="stats-grid">
+            <div class="stat-card highlight"><div class="stat-val">${formatMoney(totalRev)}</div><div class="stat-lbl">Toplam Planlanan Ciro</div></div>
+            <div class="stat-card"><div class="stat-val">${doneCount}</div><div class="stat-lbl">Tamamlanan İş</div></div>
+            <div class="stat-card"><div class="stat-val">${pendingCount}</div><div class="stat-lbl">Bekleyen / Devam</div></div>
+            <div class="stat-card" style="grid-column: span 2;"><div class="stat-val">${remCount}</div><div class="stat-lbl">Aktif Hatırlatma Sayısı</div></div>
+          </div>
+          <div class="panel-box">
+            <h3>🔔 Bildirim &amp; Alarm Testi</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Tarayıcı Bildirim İzni: <strong>${permText}</strong></p>
+            <button class="btn-block btn-gold" onclick="testAlarm()">Test Uyarısı Ver (Sesli Banner)</button>
+            <button class="btn-block btn-outline" onclick="requestNotifPermission()">Bildirim İznini Etkinleştir</button>
+          </div>
+          <div class="panel-box">
+            <h3>💾 Veri Yedekleme</h3>
+            <button class="btn-block btn-outline" onclick="exportJSON()">Yedeği İndir (JSON)</button>
+            <button class="btn-block btn-outline" onclick="document.getElementById('importFile').click()">Yedekten Yükle (JSON)</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+            <button class="btn-block btn-danger" onclick="clearAllData()">Tüm Verileri Temizle</button>
+          </div>`;
+      }
+      updateBellStatus();
+      updateDatalists();
+    }
+
+    function openModal(id = null) {
+      document.getElementById('jobForm').reset();
+      if (id) {
+        const j = jobs.find(x => x.id === id);
+        if (!j) return;
+        document.getElementById('modalTitle').textContent = 'İşi Düzenle';
+        document.getElementById('jobId').value = j.id;
+        document.getElementById('title').value = j.title;
+        document.getElementById('customer').value = j.customer || '';
+        document.getElementById('date').value = j.date;
+        document.getElementById('time').value = j.time;
+        document.getElementById('price').value = j.price || '';
+        document.getElementById('category').value = j.category || 'Arıza';
+        document.getElementById('status').value = j.status || 'Bekliyor';
+        document.getElementById('reminder').value = j.reminder || 'none';
+        document.getElementById('notes').value = j.notes || '';
+      } else {
+        document.getElementById('modalTitle').textContent = 'Yeni İş / Randevu';
+        document.getElementById('jobId').value = '';
+        document.getElementById('date').value = getTodayISO();
+        document.getElementById('time').value = '10:00';
+      }
+      document.getElementById('jobModal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('jobModal').classList.remove('open'); }
+    function saveJob(e) {
+      e.preventDefault();
+      const id = document.getElementById('jobId').value;
+      const obj = {
+        id: id || 'job-' + Date.now(), title: document.getElementById('title').value.trim(),
+        customer: document.getElementById('customer').value.trim(), date: document.getElementById('date').value,
+        time: document.getElementById('time').value, price: Number(document.getElementById('price').value) || 0,
+        category: document.getElementById('category').value, status: document.getElementById('status').value,
+        reminder: document.getElementById('reminder').value, notes: document.getElementById('notes').value.trim(), snoozeUntil: null
+      };
+      if (id) { const idx = jobs.findIndex(x => x.id === id); if (idx !== -1) jobs[idx] = obj; notifiedSet.delete(id); showToast('İş güncellendi'); }
+      else { jobs.push(obj); showToast('Yeni iş eklendi'); }
+      saveJobsToStorage(); closeModal(); render();
+    }
+    function toggleDone(id) { const j = jobs.find(x => x.id === id); if (!j) return; j.status = j.status === 'Tamamlandı' ? 'Bekliyor' : 'Tamamlandı'; saveJobsToStorage(); render(); showToast(j.status === 'Tamamlandı' ? 'İş tamamlandı!' : 'İş tekrar açıldı'); }
+    function deleteJob(id) { if (!confirm('Bu iş kaydını silmek istediğine emin misin?')) return; jobs = jobs.filter(x => x.id !== id); saveJobsToStorage(); render(); showToast('Kayıt silindi'); }
+    function openGoogleCal(id) {
+      const j = jobs.find(x => x.id === id); if (!j) return;
+      const start = j.date.replace(/-/g, '') + 'T' + j.time.replace(':', '') + '00';
+      const endDate = new Date(`${j.date}T${j.time}:00`); endDate.setHours(endDate.getHours() + 1);
+      const pad = n => String(n).padStart(2, '0');
+      const end = `${endDate.getFullYear()}${pad(endDate.getMonth() + 1)}${pad(endDate.getDate())}T${pad(endDate.getHours())}${pad(endDate.getMinutes())}00`;
+      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('TK Elektrik: ' + j.title)}&dates=${start}/${end}&details=${encodeURIComponent('Müşteri: ' + j.customer + '\nÜcret: ' + formatMoney(j.price) + '\nNot: ' + j.notes)}`, '_blank');
+    }
+    function downloadICS(id) {
+      const j = jobs.find(x => x.id === id); if (!j) return;
+      const start = j.date.replace(/-/g, '') + 'T' + j.time.replace(':', '') + '00';
+      const endDate = new Date(`${j.date}T${j.time}:00`); endDate.setHours(endDate.getHours() + 1);
+      const pad = n => String(n).padStart(2, '0');
+      const end = `${endDate.getFullYear()}${pad(endDate.getMonth() + 1)}${pad(endDate.getDate())}T${pad(endDate.getHours())}${pad(endDate.getMinutes())}00`;
+      const ics = ['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT',`SUMMARY:TK Elektrik - ${j.title}`,`DTSTART:${start}`,`DTEND:${end}`,`DESCRIPTION:Müşteri: ${j.customer} | Ücret: ${formatMoney(j.price)} | ${j.notes}`,'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:Randevu Hatırlatması','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = `TK_Elektrik_${j.date}.ics`; a.click(); showToast('.ics takvim dosyası indirildi');
+    }
+    function updateBellStatus() { const dot = document.getElementById('bellDot'); if ('Notification' in window && Notification.permission === 'granted') dot.classList.add('granted'); else dot.classList.remove('granted'); }
+    function requestNotifPermission() {
+      if (!('Notification' in window)) { showToast('Tarayıcı bildirimleri desteklemiyor'); return; }
+      Notification.requestPermission().then(perm => { updateBellStatus(); showToast(perm === 'granted' ? 'Bildirim izni verildi!' : 'Bildirim izni reddedildi'); render(); });
+    }
+    let alarmLoopTimer = null;
+    let activeAudioCtx = null;
+
+    function playMelodyOnce() {
+      try {
+        if (!activeAudioCtx) activeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (activeAudioCtx.state === 'suspended') activeAudioCtx.resume();
+        const now = activeAudioCtx.currentTime;
+        // 3-cycle rising melody chime (loud, clear, ~3.6 seconds per round)
+        const pattern = [
+          { f: 880,  t: 0.00, d: 0.22 },
+          { f: 1175, t: 0.24, d: 0.22 },
+          { f: 1568, t: 0.48, d: 0.42 },
+          { f: 880,  t: 1.05, d: 0.22 },
+          { f: 1175, t: 1.29, d: 0.22 },
+          { f: 1568, t: 1.53, d: 0.42 },
+          { f: 1046, t: 2.10, d: 0.20 },
+          { f: 1318, t: 2.32, d: 0.20 },
+          { f: 1760, t: 2.54, d: 0.55 }
+        ];
+        pattern.forEach(n => {
+          const osc = activeAudioCtx.createOscillator();
+          const gain = activeAudioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.linearRampToValueAtTime(0.75, now + n.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(activeAudioCtx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        });
+        if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 500]);
+      } catch (e) {}
+    }
+
+    function playChime() {
+      stopAlarmSound();
+      playMelodyOnce();
+      let repeats = 0;
+      alarmLoopTimer = setInterval(() => {
+        repeats++;
+        if (repeats >= 5) { stopAlarmSound(); return; }
+        playMelodyOnce();
+      }, 4000);
+    }
+
+    function stopAlarmSound() {
+      if (alarmLoopTimer) {
+        clearInterval(alarmLoopTimer);
+        alarmLoopTimer = null;
+      }
+      if (navigator.vibrate) navigator.vibrate(0);
+    }
+    function triggerAlarm(job) {
+      activeAlarmJobId = job.id; document.getElementById('alarmTitle').textContent = `🔔 ${job.title}`; document.getElementById('alarmDesc').textContent = `${job.time} • ${job.customer || 'TK Elektrik İş Planı'}`;
+      document.getElementById('alarmBanner').classList.add('show'); playChime();
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('TK Elektrik - Hatırlatma', { body: `${job.title} (${job.time})` });
+    }
+    function dismissAlarm() { stopAlarmSound(); document.getElementById('alarmBanner').classList.remove('show'); if (activeAlarmJobId) notifiedSet.add(activeAlarmJobId); activeAlarmJobId = null; }
+    function snoozeAlarm() { stopAlarmSound(); if (activeAlarmJobId) { const j = jobs.find(x => x.id === activeAlarmJobId); if (j) { j.snoozeUntil = Date.now() + 600000; saveJobsToStorage(); } } document.getElementById('alarmBanner').classList.remove('show'); showToast('10 dakika ertelendi'); }
+    function viewAlarmJob() { const id = activeAlarmJobId; dismissAlarm(); if (id && id !== 'test-id') openModal(id); }
+    function testAlarm() { triggerAlarm({ id: 'test-id', title: 'Test Alarm Uyarısı', time: 'Şimdi', customer: 'TK Elektrik & Elektronik' }); }
+    function checkReminders() {
+      const now = Date.now();
+      jobs.forEach(j => {
+        if (j.status === 'Tamamlandı' || j.reminder === 'none' || notifiedSet.has(j.id)) return;
+        if (j.snoozeUntil && now >= j.snoozeUntil) { j.snoozeUntil = null; saveJobsToStorage(); triggerAlarm(j); return; }
+        const jobTime = new Date(`${j.date}T${j.time}:00`).getTime();
+        const triggerTime = j.reminder === 'morning' ? new Date(`${j.date}T09:00:00`).getTime() : jobTime - (parseInt(j.reminder) * 60000);
+        if (now >= triggerTime && now - triggerTime < 300000) triggerAlarm(j);
+      });
+    }
+    function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(jobs, null, 2)], { type: 'application/json' })); a.download = `TK_Elektrik_Yedek_${getTodayISO()}.json`; a.click(); showToast('Yedek indirildi'); }
+    function importJSON(e) {
+      const file = e.target.files[0]; if (!file) return; const reader = new FileReader();
+      reader.onload = ev => { try { const data = JSON.parse(ev.target.result); if (Array.isArray(data)) { jobs = data; saveJobsToStorage(); render(); showToast('Yedek başarıyla yüklendi'); } } catch { showToast('Geçersiz yedek dosyası'); } };
+      reader.readAsText(file);
+    }
+    function clearAllData() { if (!confirm('Tüm iş kayıtların silinecek. Emin misin?')) return; jobs = []; saveJobsToStorage(); render(); showToast('Tüm veriler temizlendi'); }
+
+    render();
+    setInterval(checkReminders, 30000);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+  </script>
+</body>
+</html>

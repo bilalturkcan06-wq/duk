@@ -2036,7 +2036,7 @@
     function exportJSON() {
       const backup = {
         app: 'TK_Elektrik_Teklif_ve_Is_Plani',
-        version: 'v16',
+        version: 'v17',
         exportedAt: new Date().toISOString(),
         jobs,
         catalog,
@@ -2091,7 +2091,7 @@
       showToast('Tüm veriler temizlendi');
     }
 
-    render();
+    try { render(); } catch (err) { console.error('Render hatası:', err); const c = document.getElementById('appContent'); if (c) c.innerHTML = '<div class="empty-state">Açılış hatası: ' + err.message + '</div>'; }
     setInterval(checkReminders, 10000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
     window.addEventListener('focus', () => checkReminders());

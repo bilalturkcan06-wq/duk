@@ -1205,7 +1205,6 @@
           price: Number(document.getElementById('qiPrice_0').value) || 0
         };
         quote.items[idx] = item;
-        upsertCatalogItem(item);
         showToast('Ürün güncellendi');
       } else {
         let added = 0;
@@ -1221,8 +1220,7 @@
             price: Number(document.getElementById(`qiPrice_${r}`).value) || 0
           };
           quote.items.push(item);
-          upsertCatalogItem(item);
-          added++;
+            added++;
         }
         if (added === 0) { showToast('En az 1 ürün adı girin'); return; }
         showToast(`${added} ürün eklendi`);

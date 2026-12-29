@@ -181,8 +181,22 @@
     .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold-dark)); color: #000; }
     .btn-green { background: #10B981; color: #fff; }
     .btn-wa { background: #25D366; color: #000; }
+    .btn-info { background: #0A84FF; color: #fff; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-danger { background: rgba(255, 69, 58, 0.15); color: var(--danger); border: 1px solid rgba(255, 69, 58, 0.3); }
+
+    /* Guide Box */
+    .guide-box {
+      background: rgba(10, 132, 255, 0.08);
+      border: 1px solid rgba(10, 132, 255, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #E5E7EB;
+      margin-bottom: 12px;
+    }
+    .guide-box strong { color: #60A5FA; }
 
     /* Empty State */
     .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
@@ -218,7 +232,7 @@
       z-index: 500; display: none; align-items: flex-end; justify-content: center;
     }
     .modal-overlay.open { display: flex; }
-    .modal-sheet {
+    .modal-sheet, .modal-box {
       background: var(--surface); border-top: 2px solid var(--gold);
       border-radius: 20px 20px 0 0; width: 100%; max-width: 680px;
       max-height: 92vh; overflow-y: auto; padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
@@ -252,9 +266,7 @@
     }
     .q-icon-btn.del { color: var(--danger); }
 
-    /* ============================================= */
-    /* QUOTE PREVIEW PAPER (Exact match to sample!)  */
-    /* ============================================= */
+    /* QUOTE PREVIEW PAPER */
     #quotePreviewModal .modal-sheet {
       background: #2C2C2E;
       padding: 12px;
@@ -325,16 +337,8 @@
       justify-content: flex-end;
       margin-bottom: 16px;
     }
-    .qp-totals {
-      width: 210px;
-      font-size: 11.5px;
-    }
-    .qp-t-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 5px 8px;
-      color: #1F2937;
-    }
+    .qp-totals { width: 210px; font-size: 11.5px; }
+    .qp-t-row { display: flex; justify-content: space-between; padding: 5px 8px; color: #1F2937; }
     .qp-t-row.grand {
       background: #10B981;
       color: #FFFFFF;
@@ -354,11 +358,7 @@
     }
     .qp-notes strong { color: #111827; }
 
-    .preview-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .preview-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .preview-actions .full { grid-column: span 2; }
 
     /* Toast */
@@ -370,26 +370,22 @@
     }
     #toast.show { opacity: 1; }
 
-    /* Print Styles (clean PDF save from phone) */
+    /* Print Styles */
     @media print {
       body * { visibility: hidden; }
       #quotePreviewModal, #quotePreviewModal * { visibility: visible; }
-      #quotePreviewModal {
-        position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; display: block !important;
-      }
-      #quotePreviewModal .modal-sheet {
-        background: #fff !important; border: none !important; padding: 0 !important; max-height: none !important;
-      }
+      #quotePreviewModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; display: block !important; }
+      #quotePreviewModal .modal-sheet { background: #fff !important; border: none !important; padding: 0 !important; max-height: none !important; }
       .quote-paper { box-shadow: none !important; border-radius: 0 !important; padding: 12mm !important; }
       .preview-actions, .modal-header { display: none !important; }
     }
-  
+
     /* Sub-tabs inside Quote section */
     .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: var(--card); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
     .sub-tab { flex: 1; background: transparent; border: none; color: var(--muted); padding: 9px 6px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .sub-tab.active { background: var(--gold); color: #000; }
 
-    /* Compact list items for Catalog & Customers */
+    /* Compact list items */
     .list-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .list-row-info { flex: 1; min-width: 0; }
     .list-row-title { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -404,7 +400,6 @@
     .history-row-title { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .history-row-meta { font-size: 11px; color: var(--muted); }
     .history-row-price { font-weight: 700; color: var(--success); margin-left: 8px; white-space: nowrap; }
-
   </style>
 </head>
 <body>
@@ -449,7 +444,7 @@
       </svg>
       <div class="brand-info">
         <h1>TK Elektrik Elektronik &amp; Solar</h1>
-        <p>İş Planı &amp; Fiyat Teklifi Sistemi</p>
+        <p>İş Planı &amp; Fiyat Teklifi Sistemi (v20)</p>
       </div>
     </div>
     <button class="bell-btn" onclick="requestNotifPermission()" title="Bildirim İzni">
@@ -549,7 +544,7 @@
     </div>
   </div>
 
-  <!-- Add/Edit Quote Product Modal (4-row for bulk manual entry) -->
+  <!-- Add/Edit Quote Product Modal -->
   <div id="qItemModal" class="modal-overlay" onclick="if(event.target===this) closeQItemModal()">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -564,7 +559,7 @@
     </div>
   </div>
 
-  <!-- Quote Preview Modal (Exact Match to Sample PDF) -->
+  <!-- Quote Preview Modal -->
   <div id="quotePreviewModal" class="modal-overlay" onclick="if(event.target===this) closeQuotePreview()">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -573,14 +568,13 @@
       </div>
       <div id="quotePaperContent" class="quote-paper"></div>
       <div class="preview-actions">
-        <button class="btn-block btn-wa full" onclick="sendQuoteWhatsApp()">💬 WhatsApp ile Gönder</button>
-        <button class="btn-block btn-green" onclick="printQuotePDF()">📄 PDF Olarak Kaydet</button>
+        <button class="btn-block btn-wa full" onclick="sendQuoteWhatsApp()">💬 WhatsApp ile Gönder (+Arşivle)</button>
+        <button class="btn-block btn-green" onclick="printQuotePDF()">📄 PDF Kaydet (+Arşivle)</button>
         <button class="btn-block btn-outline" onclick="saveQuoteToPhone()">💾 Telefona Kaydet</button>
       </div>
     </div>
   </div>
 
-  
   <!-- Add/Edit Catalog Product Modal -->
   <div id="catalogModal" class="modal-overlay" onclick="if(event.target===this) closeCatalogModal()">
     <div class="modal-sheet">
@@ -643,7 +637,7 @@
     </div>
   </div>
 
-  <!-- Picker Modal (Choose Product from Catalog or Customer from Directory) -->
+  <!-- Picker Modal -->
   <div id="pickerModal" class="modal-overlay" onclick="if(event.target===this) closePickerModal()">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -655,10 +649,9 @@
     </div>
   </div>
 
-
   <!-- Eski Tekliflerim Modal -->
   <div id="savedQuotesModal" class="modal-overlay" onclick="if(event.target===this) closeSavedQuotesModal()">
-    <div class="modal-box" style="width: 96vw; max-width: 820px;">
+    <div class="modal-box">
       <div class="modal-header">
         <h2>🗂️ Eski Tekliflerim</h2>
         <button class="close-btn" onclick="closeSavedQuotesModal()">&times;</button>
@@ -671,10 +664,9 @@
     </div>
   </div>
 
-
   <!-- Hazır Teklif Şablonları Modal -->
   <div id="templatesModal" class="modal-overlay" onclick="if(event.target===this) closeTemplatesModal()">
-    <div class="modal-box" style="width: 96vw; max-width: 720px;">
+    <div class="modal-box">
       <div class="modal-header">
         <h2>📋 Hazır Teklif Şablonları</h2>
         <button class="close-btn" onclick="closeTemplatesModal()">&times;</button>
@@ -684,6 +676,23 @@
         <button class="action-btn cal-btn" onclick="saveCurrentAsTemplate()">💾 Mevcut Kalemleri Şablon Yap</button>
       </div>
       <div id="templatesListContainer" style="max-height: 55vh; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- Yedek Geri Yükleme Yol Kılavuzu Modal -->
+  <div id="restoreGuideModal" class="modal-overlay" onclick="if(event.target===this) closeRestoreGuideModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>📂 Yedek Dosyası Seçme Kılavuzu</h2>
+        <button class="close-btn" onclick="closeRestoreGuideModal()">&times;</button>
+      </div>
+      <div class="guide-box">
+        <strong>Adım 1:</strong> Mailden indirdiğiniz <code>.json</code> uzantılı yedek dosyası genellikle <strong>İndirilenler (Downloads)</strong> klasörüne kaydedilir.<br/><br/>
+        <strong>Adım 2:</strong> Aşağıdaki butona bastığınızda telefonunuzun dosya yöneticisi açılır.<br/><br/>
+        <strong>Adım 3:</strong> Sol üstteki menüden (☰) veya "Gözat" kısmından <strong>İndirilenler / Downloads</strong> klasörüne girip <code>TK_Elektrik_Tam_Yedek_...json</code> dosyasını seçin.
+      </div>
+      <button class="btn-block btn-gold" onclick="triggerImportFilePicker()">📁 Dosya Seç ve Yedeği Yükle (Downloads)</button>
+      <button class="btn-block btn-outline" onclick="closeRestoreGuideModal()">İptal</button>
     </div>
   </div>
 
@@ -701,6 +710,8 @@
     const CUSTOMERS_KEY = 'tk_elektrik_customers_v1';
     const SAVED_QUOTES_KEY = 'tk_elektrik_saved_quotes_v1';
     const TEMPLATES_KEY = 'tk_elektrik_templates_v1';
+    const SETTINGS_KEY = 'tk_elektrik_settings_v1';
+
     let currentTab = 'today';
     let filterStatus = 'Tümü';
     let searchQuery = '';
@@ -711,6 +722,46 @@
     let activePickerType = 'product';
     let activeAlarmJobId = null;
     let notifiedSet = new Set();
+
+    function loadSettings() {
+      const def = {
+        beepEnabled: true,
+        backupIntervalDays: 7,
+        backupEmail: '',
+        lastBackupTime: null
+      };
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        return raw ? { ...def, ...JSON.parse(raw) } : def;
+      } catch { return def; }
+    }
+    let settings = loadSettings();
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    // Kısa Onay Bip Sesi (Her kayıt işleminde)
+    let beepCtx = null;
+    function playSaveBeep() {
+      if (!settings.beepEnabled) return;
+      try {
+        if (!beepCtx) beepCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (beepCtx.state === 'suspended') beepCtx.resume();
+        const now = beepCtx.currentTime;
+        const osc = beepCtx.createOscillator();
+        const gain = beepCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1046.5, now);
+        osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.06);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(beepCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } catch (e) {}
+    }
 
     function getTodayISO() {
       const d = new Date();
@@ -752,14 +803,7 @@
     function loadQuote() {
       const raw = localStorage.getItem(QUOTE_KEY);
       if (!raw) {
-        const def = {
-          customer: '',
-          contact: '',
-          date: getTodayISO(),
-          vatRate: 20,
-          notes: '',
-          items: []
-        };
+        const def = { customer: '', contact: '', date: getTodayISO(), vatRate: 20, notes: '', items: [] };
         localStorage.setItem(QUOTE_KEY, JSON.stringify(def));
         return def;
       }
@@ -811,33 +855,19 @@
     function saveCatalogToStorage() { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); updateDatalists(); }
     function saveCustomersToStorage() { localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers)); updateDatalists(); }
     function loadSavedQuotes() {
-      try {
-        const raw = localStorage.getItem(SAVED_QUOTES_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch { return []; }
+      try { const raw = localStorage.getItem(SAVED_QUOTES_KEY); return raw ? JSON.parse(raw) : []; } catch { return []; }
     }
-    function saveSavedQuotesToStorage() {
-      localStorage.setItem(SAVED_QUOTES_KEY, JSON.stringify(savedQuotes));
-    }
+    function saveSavedQuotesToStorage() { localStorage.setItem(SAVED_QUOTES_KEY, JSON.stringify(savedQuotes)); }
     function loadTemplates() {
-      try {
-        const raw = localStorage.getItem(TEMPLATES_KEY);
-        return raw ? JSON.parse(raw) : DEFAULT_TEMPLATES;
-      } catch { return DEFAULT_TEMPLATES; }
+      try { const raw = localStorage.getItem(TEMPLATES_KEY); return raw ? JSON.parse(raw) : DEFAULT_TEMPLATES; } catch { return DEFAULT_TEMPLATES; }
     }
-    function saveTemplatesToStorage() {
-      localStorage.setItem(TEMPLATES_KEY, JSON.stringify(quoteTemplates));
-    }
+    function saveTemplatesToStorage() { localStorage.setItem(TEMPLATES_KEY, JSON.stringify(quoteTemplates)); }
 
     function updateDatalists() {
       const cList = document.getElementById('customerSuggestions');
-      if (cList) {
-        cList.innerHTML = customers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.contact || '')}</option>`).join('');
-      }
+      if (cList) cList.innerHTML = customers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.contact || '')}</option>`).join('');
       const pList = document.getElementById('productSuggestions');
-      if (pList) {
-        pList.innerHTML = catalog.map(p => `<option value="${escapeHtml(p.desc)}">${p.unit} • ${formatTL(p.price)} TL</option>`).join('');
-      }
+      if (pList) pList.innerHTML = catalog.map(p => `<option value="${escapeHtml(p.desc)}">${p.unit} • ${formatTL(p.price)} TL</option>`).join('');
     }
 
     function autoFillCustomer(val) {
@@ -851,33 +881,12 @@
       saveQuoteToStorage();
     }
 
-    function autoFillProduct(val) {
-      const found = catalog.find(p => p.desc.toLowerCase() === val.trim().toLowerCase());
-      if (found) {
-        document.getElementById('qiUnit').value = found.unit || 'Adet';
-        document.getElementById('qiPrice').value = found.price;
-      }
-    }
-
-    function upsertCatalogItem(item) {
-      const idx = catalog.findIndex(p => p.desc.toLowerCase() === item.desc.toLowerCase());
-      if (idx >= 0) {
-        catalog[idx] = { desc: item.desc, unit: item.unit, price: item.price };
-      } else {
-        catalog.push({ desc: item.desc, unit: item.unit, price: item.price });
-      }
-      saveCatalogToStorage();
-    }
-
     function upsertCustomer(name, contact) {
       const cleanName = (name || '').trim();
       if (!cleanName) return;
       const idx = customers.findIndex(c => c.name.toLowerCase() === cleanName.toLowerCase());
-      if (idx >= 0) {
-        customers[idx] = { name: cleanName, contact: (contact || '').trim() };
-      } else {
-        customers.push({ name: cleanName, contact: (contact || '').trim() });
-      }
+      if (idx >= 0) customers[idx] = { name: cleanName, contact: (contact || '').trim() };
+      else customers.push({ name: cleanName, contact: (contact || '').trim() });
       saveCustomersToStorage();
     }
 
@@ -1134,7 +1143,7 @@
       };
       if (idx >= 0) { catalog[idx] = item; showToast('Ürün güncellendi'); }
       else { catalog.push(item); showToast('Ürün listeye eklendi'); }
-      saveCatalogToStorage(); closeCatalogModal(); render();
+      saveCatalogToStorage(); playSaveBeep(); closeCatalogModal(); render();
     }
     function deleteCatalogItem(idx) {
       if (!confirm('Bu ürünü listeden silmek istediğine emin misin?')) return;
@@ -1146,7 +1155,7 @@
       if (ans === null) return;
       const qty = Number(ans.replace(',', '.')) || 1;
       quote.items.push({ desc: p.desc, qty: qty, unit: p.unit || 'Adet', price: Number(p.price) || 0, cost: Number(p.cost) || 0 });
-      saveQuoteToStorage(); quoteSubTab = 'form'; render(); showToast(`${p.desc} (${qty} ${p.unit || 'Adet'}) eklendi`);
+      saveQuoteToStorage(); playSaveBeep(); quoteSubTab = 'form'; render(); showToast(`${p.desc} (${qty} ${p.unit || 'Adet'}) eklendi`);
     }
 
     function openCustomerModal(idx = -1) {
@@ -1171,7 +1180,7 @@
       };
       if (idx >= 0) { customers[idx] = item; showToast('Müşteri güncellendi'); }
       else { customers.push(item); showToast('Müşteri listeye eklendi'); }
-      saveCustomersToStorage(); closeCustomerModal(); render();
+      saveCustomersToStorage(); playSaveBeep(); closeCustomerModal(); render();
     }
     function deleteCustomerItem(idx) {
       if (!confirm('Bu müşteriyi listeden silmek istediğine emin misin?')) return;
@@ -1180,11 +1189,9 @@
     function quickSelectCustomer(idx) {
       const c = customers[idx]; if (!c) return;
       quote.customer = c.name; quote.contact = c.contact || '';
-      saveQuoteToStorage(); quoteSubTab = 'form'; render(); showToast(`${c.name} seçildi`);
+      saveQuoteToStorage(); playSaveBeep(); quoteSubTab = 'form'; render(); showToast(`${c.name} seçildi`);
     }
 
-    
-    // --- TELEFON REHBERİNDEN KİŞİ SEÇ (Contact Picker API) ---
     async function pickCustomerFromPhoneContacts() {
       if (!('contacts' in navigator && 'ContactsManager' in window)) {
         showToast('Bu tarayıcı/uygulama rehber seçimini desteklemiyor. Chrome (Android) kullanabilir veya elle yazabilirsin.');
@@ -1198,24 +1205,11 @@
         const c = contacts[0];
         const name = (c.name && c.name[0]) ? c.name[0].trim() : '';
         const tel = (c.tel && c.tel[0]) ? c.tel[0].trim() : '';
-
-        if (name) {
-          quote.customer = name;
-          const nameInput = document.getElementById('qCustomerInput');
-          if (nameInput) nameInput.value = name;
-        }
-        if (tel) {
-          quote.contact = tel;
-          const contactInput = document.getElementById('qContactInput');
-          if (contactInput) contactInput.value = tel;
-        }
-        saveQuoteToStorage();
-        showToast('Kişi rehberden eklendi. Kutulardan elle düzenleyebilirsin.');
+        if (name) { quote.customer = name; const nameInput = document.getElementById('qCustomerInput'); if (nameInput) nameInput.value = name; }
+        if (tel) { quote.contact = tel; const contactInput = document.getElementById('qContactInput'); if (contactInput) contactInput.value = tel; }
+        saveQuoteToStorage(); playSaveBeep(); showToast('Kişi rehberden eklendi.');
       } catch (err) {
-        // Kullanıcı iptal ettiyse sessiz kal
-        if (err && err.name !== 'AbortError') {
-          showToast('Rehberden seçim yapılamadı.');
-        }
+        if (err && err.name !== 'AbortError') showToast('Rehberden seçim yapılamadı.');
       }
     }
 
@@ -1271,12 +1265,12 @@
         quote.items.push({ desc: p.desc, qty: qty, unit: p.unit || 'Adet', price: Number(p.price) || 0, cost: Number(p.cost) || 0 });
         showToast(`${p.desc} (${qty} ${p.unit || 'Adet'}) eklendi`);
       }
-      saveQuoteToStorage(); closePickerModal(); render();
+      saveQuoteToStorage(); playSaveBeep(); closePickerModal(); render();
     }
     function pickCustomer(idx) {
       const c = customers[idx]; if (!c) return;
       quote.customer = c.name; quote.contact = c.contact || '';
-      saveQuoteToStorage(); closePickerModal(); render(); showToast(`${c.name} seçildi`);
+      saveQuoteToStorage(); playSaveBeep(); closePickerModal(); render(); showToast(`${c.name} seçildi`);
     }
 
     function buildQItemRowHtml(r, data = {}) {
@@ -1333,9 +1327,7 @@
       }
       document.getElementById('qItemModal').classList.add('open');
     }
-
     function closeQItemModal() { document.getElementById('qItemModal').classList.remove('open'); }
-
     function saveQItem(e) {
       e.preventDefault();
       const idx = parseInt(document.getElementById('qItemIndex').value);
@@ -1366,29 +1358,22 @@
             cost: Number(document.getElementById(`qiCost_${r}`)?.value) || 0
           };
           quote.items.push(item);
-            added++;
+          added++;
         }
         if (added === 0) { showToast('En az 1 ürün adı girin'); return; }
         showToast(`${added} ürün eklendi`);
       }
-      saveQuoteToStorage();
-      closeQItemModal();
-      render();
+      saveQuoteToStorage(); playSaveBeep(); closeQItemModal(); render();
     }
 
     function deleteQItem(idx) {
-      quote.items.splice(idx, 1);
-      saveQuoteToStorage();
-      render();
-      showToast('Ürün silindi');
+      quote.items.splice(idx, 1); saveQuoteToStorage(); render(); showToast('Ürün silindi');
     }
 
     function resetQuote() {
       if (!confirm('Mevcut teklif temizlenip yeni teklif açılsın mı?')) return;
-      quote = { customer: '', contact: '-', date: getTodayISO(), vatRate: 20, notes: '', items: [] };
-      saveQuoteToStorage();
-      render();
-      showToast('Yeni teklif hazır');
+      quote = { customer: '', contact: '', date: getTodayISO(), vatRate: 20, notes: '', items: [] };
+      saveQuoteToStorage(); render(); showToast('Yeni teklif hazır');
     }
 
     function openQuotePreview() {
@@ -1438,12 +1423,10 @@
             <p>Tarih: ${formatDateDot(quote.date)}</p>
           </div>
         </div>
-
         <div class="qp-customer-box">
           <div><strong>Müşteri / Firma:</strong> ${escapeHtml(quote.customer || '-')}</div>
           <div class="sub">İletişim / Adres: ${escapeHtml(quote.contact || '-')}</div>
         </div>
-
         <table class="qp-table">
           <thead>
             <tr>
@@ -1459,7 +1442,6 @@
             ${rows || '<tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:14px;">Ürün eklenmedi</td></tr>'}
           </tbody>
         </table>
-
         <div class="qp-totals-wrap">
           <div class="qp-totals">
             <div class="qp-t-row"><span>Ara Toplam:</span><strong>${formatTL(subTotal)} TL</strong></div>
@@ -1467,12 +1449,10 @@
             <div class="qp-t-row grand"><span>GENEL TOPLAM:</span><span>${formatTL(grandTotal)} TL</span></div>
           </div>
         </div>
-
         <div class="qp-notes">
           <strong>Notlar &amp; Ödeme Şartları:</strong><br/>${escapeHtml(quote.notes || '')}
         </div>
       `;
-
       document.getElementById('quotePreviewModal').classList.add('open');
     }
 
@@ -1485,19 +1465,10 @@
 
     async function generateQuotePdfBlob() {
       const element = document.getElementById('quotePaperContent');
-      if (!element) {
-        throw new Error('quotePaperContent not found');
-      }
-      if (typeof html2pdf === 'undefined') {
-        throw new Error('html2pdf not loaded');
-      }
+      if (!element) throw new Error('quotePaperContent not found');
+      if (typeof html2pdf === 'undefined') throw new Error('html2pdf not loaded');
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-      // 1. Web fontlarının yüklenmesini bekle
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-
-      // 1b. html2canvas'ın SVG logoyu (gradient/textPath vb.) kaybetmemesi için SVG'leri geçici olarak yüksek çözünürlüklü PNG <img>'e çevir
       const svgReplacements = [];
       const svgs = Array.from(element.querySelectorAll('svg'));
       for (const svg of svgs) {
@@ -1511,88 +1482,51 @@
           clone.setAttribute('height', String(h * 3));
           const svgStr = new XMLSerializer().serializeToString(clone);
           const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-
           const pngDataUrl = await new Promise((resolve, reject) => {
             const img = new Image();
             img.onload = () => {
               const canvas = document.createElement('canvas');
-              canvas.width = w * 3;
-              canvas.height = h * 3;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              canvas.width = w * 3; canvas.height = h * 3;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
               resolve(canvas.toDataURL('image/png'));
             };
             img.onerror = reject;
             img.src = svgDataUrl;
           });
-
           const replacementImg = document.createElement('img');
           replacementImg.src = pngDataUrl;
-          replacementImg.style.width = w + 'px';
-          replacementImg.style.height = h + 'px';
-          replacementImg.style.display = 'inline-block';
-          replacementImg.style.objectFit = 'contain';
+          replacementImg.style.width = w + 'px'; replacementImg.style.height = h + 'px';
+          replacementImg.style.display = 'inline-block'; replacementImg.style.objectFit = 'contain';
           replacementImg.className = svg.getAttribute('class') || '';
           svg.parentNode.replaceChild(replacementImg, svg);
           svgReplacements.push({ svg, replacementImg });
-        } catch (err) {
-          console.warn('SVG->PNG logo dönüştürme hatası:', err);
-        }
+        } catch (err) {}
       }
 
       try {
-        // 2. Varsa tüm resimlerin yüklenmesini ve decode olmasını bekle
-        const images = Array.from(element.querySelectorAll('img'));
-        if (images.length > 0) {
-          await Promise.all(
-            images.map(img => {
-              if (img.complete) {
-                return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-              }
-              return new Promise(resolve => {
-                img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(resolve);
-                img.onerror = resolve;
-              });
-            })
-          );
-        }
-
-        // 3. Render için ekran yerleşiminin oturmasını bekle
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-
         const opt = {
           margin: [6, 6, 6, 6],
           filename: getQuotePdfFileName(),
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff',
-            scrollX: 0,
-            scrollY: 0,
-            windowWidth: element.scrollWidth || 800
-          },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, windowWidth: element.scrollWidth || 800 },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
         return await html2pdf().set(opt).from(element).outputPdf('blob');
       } finally {
-        // 4. Geçici PNG <img> yerine orijinal <svg> logoları geri koy
         for (const item of svgReplacements) {
-          if (item.replacementImg.parentNode) {
-            item.replacementImg.parentNode.replaceChild(item.svg, item.replacementImg);
-          }
+          if (item.replacementImg.parentNode) item.replacementImg.parentNode.replaceChild(item.svg, item.replacementImg);
         }
       }
     }
 
     async function sendQuoteWhatsApp() {
+      saveCurrentQuoteToArchive(true, 'Gönderildi');
       const fileName = getQuotePdfFileName();
-      showToast('PDF hazırlanıyor...');
+      showToast('PDF hazırlanıyor & arşive kaydedildi...');
       try {
         const pdfBlob = await generateQuotePdfBlob();
         const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
-        // Mobile Web Share API: shares the actual PDF file directly to WhatsApp!
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
           await navigator.share({
             files: [pdfFile],
@@ -1601,34 +1535,26 @@
           });
           return;
         }
-
-        // Fallback for browsers that don't support file sharing directly
         const url = URL.createObjectURL(pdfBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        a.click();
+        const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-        showToast('PDF indirildi! WhatsApp sohbetinden dosya olarak gönderebilirsin.');
+        showToast('PDF indirildi ve arşive kaydedildi!');
       } catch (err) {
-        if (err && err.name === 'AbortError') return; // User canceled share sheet
-        // Offline / CDN fallback: open print-to-PDF dialog
-        showToast('PDF oluşturmak için yazdırma ekranından "PDF olarak kaydet" seçebilirsin.');
+        if (err && err.name === 'AbortError') return;
+        showToast('Yazdırma ekranından "PDF olarak kaydet" seçebilirsin.');
         setTimeout(() => window.print(), 300);
       }
     }
 
     async function printQuotePDF() {
-      showToast('PDF indiriliyor...');
+      saveCurrentQuoteToArchive(true);
+      showToast('PDF indiriliyor & arşive kaydedildi...');
       try {
         const pdfBlob = await generateQuotePdfBlob();
         const url = URL.createObjectURL(pdfBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = getQuotePdfFileName();
-        a.click();
+        const a = document.createElement('a'); a.href = url; a.download = getQuotePdfFileName(); a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-        showToast('PDF telefona kaydedildi!');
+        showToast('PDF telefona ve arşive kaydedildi!');
       } catch (e) {
         showToast('Yazdırma ekranında "PDF olarak kaydet" seçebilirsin');
         setTimeout(() => window.print(), 300);
@@ -1636,15 +1562,13 @@
     }
 
     function saveQuoteToPhone() {
+      saveCurrentQuoteToArchive(true);
       const safeName = (quote.customer || 'Musteri').replace(/[^a-zA-Z0-9ğüşıöçĞÜŞİÖÇ_-]/g, '_');
       const paperHtml = document.getElementById('quotePaperContent').outerHTML;
       const fullDoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Teklif_${safeName}</title><style>body{font-family:Arial,sans-serif;background:#f3f4f6;padding:12px;margin:0;}.quote-paper{background:#fff;max-width:720px;margin:0 auto;padding:24px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,0.1);}.qp-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:2.5px solid #0E7490;margin-bottom:14px;}.qp-brand{display:flex;align-items:center;gap:10px;}.qp-logo{width:54px;height:54px;}.qp-brand-text h2{font-size:16px;margin:0;color:#111827;}.qp-brand-text p{font-size:11px;margin:2px 0 0;color:#6B7280;}.qp-title-box{text-align:right;}.qp-title-box h3{font-size:15px;margin:0;color:#0284C7;}.qp-title-box p{font-size:11px;margin:2px 0 0;color:#6B7280;}.qp-customer-box{background:#F3F4F6;padding:10px 12px;border-radius:4px;margin-bottom:14px;font-size:12px;}.qp-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px;}.qp-table th{background:#1F2937;color:#fff;padding:8px 6px;text-align:left;}.qp-table td{padding:8px 6px;border-bottom:1px solid #E5E7EB;}.num{text-align:right!important;}.ctr{text-align:center!important;}.qp-totals-wrap{display:flex;justify-content:flex-end;margin-bottom:16px;}.qp-totals{width:230px;font-size:12.5px;}.qp-t-row{display:flex;justify-content:space-between;padding:5px 8px;}.qp-t-row.grand{background:#10B981;color:#fff;font-weight:800;border-radius:4px;padding:8px;margin-top:4px;}.qp-notes{font-size:11.5px;border-top:1px solid #E5E7EB;padding-top:10px;}</style></head><body>${paperHtml}</body></html>`;
       const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Teklif_${safeName}_${quote.date}.html`;
-      a.click();
-      showToast('Teklif dosyası telefona kaydedildi');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Teklif_${safeName}_${quote.date}.html`; a.click();
+      showToast('Teklif dosyası telefona ve arşive kaydedildi');
     }
 
     function render() {
@@ -1699,25 +1623,53 @@
         const pendingCount = jobs.filter(j => j.status !== 'Tamamlandı').length;
         const remCount = jobs.filter(j => j.reminder !== 'none' && j.status !== 'Tamamlandı').length;
         const permText = ('Notification' in window) ? (Notification.permission === 'granted' ? 'Aktif ✅' : (Notification.permission === 'denied' ? 'Engelli ❌' : 'İzin Bekleniyor')) : 'Desteklenmiyor';
+        const lastBkpText = settings.lastBackupTime ? new Date(settings.lastBackupTime).toLocaleString('tr-TR') : 'Henüz yedek alınmadı';
+
         container.innerHTML = `
-          <div class="section-title">Genel Özet</div>
+          <div class="section-title">Genel Özet &amp; Ayarlar</div>
           <div class="stats-grid">
             <div class="stat-card highlight"><div class="stat-val">${formatMoney(totalRev)}</div><div class="stat-lbl">Toplam Planlanan Ciro</div></div>
             <div class="stat-card"><div class="stat-val">${doneCount}</div><div class="stat-lbl">Tamamlanan İş</div></div>
             <div class="stat-card"><div class="stat-val">${pendingCount}</div><div class="stat-lbl">Bekleyen / Devam</div></div>
             <div class="stat-card" style="grid-column: span 2;"><div class="stat-val">${remCount}</div><div class="stat-lbl">Aktif Hatırlatma Sayısı</div></div>
           </div>
+
           <div class="panel-box">
-            <h3>🔔 Bildirim &amp; Alarm Testi</h3>
+            <h3>🔊 Ses &amp; Bildirim Ayarları</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px;">
+              <span>Her Kayıtta Bip Sesi:</span>
+              <button class="action-btn ${settings.beepEnabled ? 'done-btn' : ''}" onclick="settings.beepEnabled=!settings.beepEnabled; saveSettings(); if(settings.beepEnabled) playSaveBeep(); render();">
+                ${settings.beepEnabled ? 'Açık ✅' : 'Kapalı ❌'}
+              </button>
+            </div>
             <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Tarayıcı Bildirim İzni: <strong>${permText}</strong></p>
             <button class="btn-block btn-gold" onclick="testAlarm()">Test Uyarısı Ver (Sesli Banner)</button>
             <button class="btn-block btn-outline" onclick="requestNotifPermission()">Bildirim İznini Etkinleştir</button>
           </div>
+
           <div class="panel-box">
-            <h3>💾 Veri Yedekleme</h3>
-            <button class="btn-block btn-outline" onclick="exportJSON()">Yedeği İndir (JSON)</button>
-            <button class="btn-block btn-outline" onclick="document.getElementById('importFile').click()">Yedekten Yükle (JSON)</button>
-            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+            <h3>💾 Otomatik Yedekleme &amp; E-Posta</h3>
+            <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">Son Yedek: <strong>${lastBkpText}</strong></p>
+            <div class="form-group">
+              <label>Otomatik Yedek Hatırlatma Sıklığı</label>
+              <select onchange="settings.backupIntervalDays=Number(this.value); saveSettings(); playSaveBeep(); showToast('Yedekleme aralığı güncellendi');">
+                <option value="0" ${settings.backupIntervalDays === 0 ? 'selected' : ''}>Kapalı</option>
+                <option value="1" ${settings.backupIntervalDays === 1 ? 'selected' : ''}>Her 1 Günde Bir</option>
+                <option value="3" ${settings.backupIntervalDays === 3 ? 'selected' : ''}>3 Günde Bir</option>
+                <option value="7" ${settings.backupIntervalDays === 7 ? 'selected' : ''}>7 Günde Bir</option>
+                <option value="10" ${settings.backupIntervalDays === 10 ? 'selected' : ''}>10 Günde Bir</option>
+                <option value="15" ${settings.backupIntervalDays === 15 ? 'selected' : ''}>15 Günde Bir</option>
+                <option value="30" ${settings.backupIntervalDays === 30 ? 'selected' : ''}>30 Günde Bir</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Yedek Gönderilecek E-Posta Adresi</label>
+              <input type="email" value="${escapeHtml(settings.backupEmail)}" placeholder="ornek@mail.com" oninput="settings.backupEmail=this.value.trim(); saveSettings()" />
+            </div>
+            <button class="btn-block btn-gold" onclick="exportJSON()">⚡ Hemen Yedekle (JSON İndir)</button>
+            <button class="btn-block btn-info" onclick="sendBackupByEmail()">📧 Yedeği E-Posta ile Gönder</button>
+            <button class="btn-block btn-outline" onclick="openRestoreGuideModal()">📂 Yedekten Yükle (Klasör Seç)</button>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
             <button class="btn-block btn-danger" onclick="clearAllData()">Tüm Verileri Temizle</button>
           </div>`;
       }
@@ -1762,10 +1714,17 @@
       };
       if (id) { const idx = jobs.findIndex(x => x.id === id); if (idx !== -1) jobs[idx] = obj; notifiedSet.delete(id); showToast('İş güncellendi'); }
       else { jobs.push(obj); showToast('Yeni iş eklendi'); }
-      saveJobsToStorage(); closeModal(); render();
+      saveJobsToStorage(); playSaveBeep(); closeModal(); render();
     }
-    function toggleDone(id) { const j = jobs.find(x => x.id === id); if (!j) return; j.status = j.status === 'Tamamlandı' ? 'Bekliyor' : 'Tamamlandı'; saveJobsToStorage(); render(); showToast(j.status === 'Tamamlandı' ? 'İş tamamlandı!' : 'İş tekrar açıldı'); }
-    function deleteJob(id) { if (!confirm('Bu iş kaydını silmek istediğine emin misin?')) return; jobs = jobs.filter(x => x.id !== id); saveJobsToStorage(); render(); showToast('Kayıt silindi'); }
+    function toggleDone(id) {
+      const j = jobs.find(x => x.id === id); if (!j) return;
+      j.status = j.status === 'Tamamlandı' ? 'Bekliyor' : 'Tamamlandı';
+      saveJobsToStorage(); playSaveBeep(); render(); showToast(j.status === 'Tamamlandı' ? 'İş tamamlandı!' : 'İş tekrar açıldı');
+    }
+    function deleteJob(id) {
+      if (!confirm('Bu iş kaydını silmek istediğine emin misin?')) return;
+      jobs = jobs.filter(x => x.id !== id); saveJobsToStorage(); render(); showToast('Kayıt silindi');
+    }
     function openGoogleCal(id) {
       const j = jobs.find(x => x.id === id); if (!j) return;
       const start = j.date.replace(/-/g, '') + 'T' + j.time.replace(':', '') + '00';
@@ -1788,25 +1747,18 @@
       if (!('Notification' in window)) { showToast('Tarayıcı bildirimleri desteklemiyor'); return; }
       Notification.requestPermission().then(perm => { updateBellStatus(); showToast(perm === 'granted' ? 'Bildirim izni verildi!' : 'Bildirim izni reddedildi'); render(); });
     }
+
     let alarmLoopTimer = null;
     let activeAudioCtx = null;
-
     function playMelodyOnce() {
       try {
         if (!activeAudioCtx) activeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (activeAudioCtx.state === 'suspended') activeAudioCtx.resume();
         const now = activeAudioCtx.currentTime;
-        // 3-cycle rising melody chime (loud, clear, ~3.6 seconds per round)
         const pattern = [
-          { f: 880,  t: 0.00, d: 0.22 },
-          { f: 1175, t: 0.24, d: 0.22 },
-          { f: 1568, t: 0.48, d: 0.42 },
-          { f: 880,  t: 1.05, d: 0.22 },
-          { f: 1175, t: 1.29, d: 0.22 },
-          { f: 1568, t: 1.53, d: 0.42 },
-          { f: 1046, t: 2.10, d: 0.20 },
-          { f: 1318, t: 2.32, d: 0.20 },
-          { f: 1760, t: 2.54, d: 0.55 }
+          { f: 880, t: 0.00, d: 0.22 }, { f: 1175, t: 0.24, d: 0.22 }, { f: 1568, t: 0.48, d: 0.42 },
+          { f: 880, t: 1.05, d: 0.22 }, { f: 1175, t: 1.29, d: 0.22 }, { f: 1568, t: 1.53, d: 0.42 },
+          { f: 1046, t: 2.10, d: 0.20 }, { f: 1318, t: 2.32, d: 0.20 }, { f: 1760, t: 2.54, d: 0.55 }
         ];
         pattern.forEach(n => {
           const osc = activeAudioCtx.createOscillator();
@@ -1816,36 +1768,27 @@
           gain.gain.setValueAtTime(0.001, now + n.t);
           gain.gain.linearRampToValueAtTime(0.75, now + n.t + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-          osc.connect(gain);
-          gain.connect(activeAudioCtx.destination);
-          osc.start(now + n.t);
-          osc.stop(now + n.t + n.d + 0.02);
+          osc.connect(gain); gain.connect(activeAudioCtx.destination);
+          osc.start(now + n.t); osc.stop(now + n.t + n.d + 0.02);
         });
         if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 500]);
       } catch (e) {}
     }
-
     function playChime() {
-      stopAlarmSound();
-      playMelodyOnce();
+      stopAlarmSound(); playMelodyOnce();
       let repeats = 0;
-      alarmLoopTimer = setInterval(() => {
-        repeats++;
-        if (repeats >= 5) { stopAlarmSound(); return; }
-        playMelodyOnce();
-      }, 4000);
+      alarmLoopTimer = setInterval(() => { repeats++; if (repeats >= 5) { stopAlarmSound(); return; } playMelodyOnce(); }, 4000);
     }
-
     function stopAlarmSound() {
-      if (alarmLoopTimer) {
-        clearInterval(alarmLoopTimer);
-        alarmLoopTimer = null;
-      }
+      if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
       if (navigator.vibrate) navigator.vibrate(0);
     }
     function triggerAlarm(job) {
-      activeAlarmJobId = job.id; document.getElementById('alarmTitle').textContent = `🔔 ${job.title}`; document.getElementById('alarmDesc').textContent = `${job.time} • ${job.customer || 'TK Elektrik İş Planı'}`;
-      document.getElementById('alarmBanner').classList.add('show'); playChime();
+      activeAlarmJobId = job.id;
+      document.getElementById('alarmTitle').textContent = `🔔 ${job.title}`;
+      document.getElementById('alarmDesc').textContent = `${job.time} • ${job.customer || 'TK Elektrik İş Planı'}`;
+      document.getElementById('alarmBanner').classList.add('show');
+      playChime();
       if ('Notification' in window && Notification.permission === 'granted') new Notification('TK Elektrik - Hatırlatma', { body: `${job.title} (${job.time})` });
     }
     function dismissAlarm() { stopAlarmSound(); document.getElementById('alarmBanner').classList.remove('show'); if (activeAlarmJobId) notifiedSet.add(activeAlarmJobId); activeAlarmJobId = null; }
@@ -1862,19 +1805,16 @@
         if (now >= triggerTime && now - triggerTime < 300000) triggerAlarm(j);
       });
     }
-    
+
     // --- ESKİ TEKLİFLERİM (ARŞİV) ---
     function openSavedQuotesModal() {
-      const s = document.getElementById('savedQuotesSearch');
-      if (s) s.value = '';
+      const s = document.getElementById('savedQuotesSearch'); if (s) s.value = '';
       renderSavedQuotesList();
       document.getElementById('savedQuotesModal').classList.add('open');
     }
-    function closeSavedQuotesModal() {
-      document.getElementById('savedQuotesModal').classList.remove('open');
-    }
-    function saveCurrentQuoteToArchive(silent = false) {
-      const custName = (quote.customerName || '').trim() || 'İsimsiz Müşteri';
+    function closeSavedQuotesModal() { document.getElementById('savedQuotesModal').classList.remove('open'); }
+    function saveCurrentQuoteToArchive(silent = false, forceTag = '') {
+      const custName = (quote.customer || quote.customerName || '').trim() || 'İsimsiz Müşteri';
       const qDate = quote.date || getTodayISO();
       const totals = getQuoteTotals();
       const id = quote._archiveId || ('qt_' + Date.now());
@@ -1882,14 +1822,10 @@
       snapshot._archiveId = id;
       const prevEntry = savedQuotes.find(x => x.id === id);
       const entry = {
-        id,
-        date: qDate,
-        customerName: custName,
-        total: totals.grandTotal,
-        subTotal: totals.subTotal,
-        totalCost: totals.totalCost,
-        profit: totals.profit,
-        tag: prevEntry ? (prevEntry.tag || '') : '',
+        id, date: qDate, customerName: custName,
+        total: totals.grandTotal, subTotal: totals.subTotal,
+        totalCost: totals.totalCost, profit: totals.profit,
+        tag: forceTag || (prevEntry ? (prevEntry.tag || '') : ''),
         updatedAt: new Date().toISOString(),
         data: snapshot
       };
@@ -1898,68 +1834,46 @@
         savedQuotes[existingIdx] = entry;
         if (!silent) showToast('Eski teklif güncellendi');
       } else {
-        quote._archiveId = id;
-        saveQuoteToStorage();
+        quote._archiveId = id; saveQuoteToStorage();
         savedQuotes.unshift(entry);
         if (!silent) showToast('Teklif Eski Tekliflerim listesine kaydedildi');
       }
       saveSavedQuotesToStorage();
+      if (!silent) playSaveBeep();
       renderSavedQuotesList();
       render();
     }
     function loadArchivedQuote(id) {
-      const found = savedQuotes.find(x => x.id === id);
-      if (!found) return;
+      const found = savedQuotes.find(x => x.id === id); if (!found) return;
       quote = JSON.parse(JSON.stringify(found.data));
       quote._archiveId = found.id;
-      saveQuoteToStorage();
-      quoteSubTab = 'form';
-      closeSavedQuotesModal();
-      render();
-      showToast('Eski teklif açıldı. Değişiklik yapıp güncelleyebilirsin.');
+      saveQuoteToStorage(); quoteSubTab = 'form'; closeSavedQuotesModal(); render();
+      showToast('Eski teklif açıldı.');
     }
     function deleteArchivedQuote(id) {
       if (!confirm('Bu eski teklif silinsin mi?')) return;
       savedQuotes = savedQuotes.filter(x => x.id !== id);
-      if (quote._archiveId === id) {
-        delete quote._archiveId;
-        saveQuoteToStorage();
-      }
-      saveSavedQuotesToStorage();
-      renderSavedQuotesList();
-      render();
-      showToast('Teklif arşivden silindi');
+      if (quote._archiveId === id) { delete quote._archiveId; saveQuoteToStorage(); }
+      saveSavedQuotesToStorage(); renderSavedQuotesList(); render(); showToast('Teklif arşivden silindi');
     }
     function setArchivedQuoteTag(id, tagValue) {
-      const found = savedQuotes.find(x => x.id === id);
-      if (!found) return;
-      found.tag = tagValue;
-      saveSavedQuotesToStorage();
-      renderSavedQuotesList();
+      const found = savedQuotes.find(x => x.id === id); if (!found) return;
+      found.tag = tagValue; saveSavedQuotesToStorage(); playSaveBeep(); renderSavedQuotesList();
     }
     function getTagBadgeHtml(tag) {
       if (!tag) return '';
       const styles = {
-        'Taslak': 'background:#334155;color:#e2e8f0;',
-        'Gönderildi': 'background:#1d4ed8;color:#fff;',
-        'Onaylandı': 'background:#15803d;color:#fff;',
-        'Reddedildi': 'background:#b91c1c;color:#fff;'
+        'Taslak': 'background:#334155;color:#e2e8f0;', 'Gönderildi': 'background:#1d4ed8;color:#fff;',
+        'Onaylandı': 'background:#15803d;color:#fff;', 'Reddedildi': 'background:#b91c1c;color:#fff;'
       };
       return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;margin-left:6px;${styles[tag] || styles['Taslak']}">${escapeHtml(tag)}</span>`;
     }
     function renderSavedQuotesList() {
-      const container = document.getElementById('savedQuotesListContainer');
-      if (!container) return;
+      const container = document.getElementById('savedQuotesListContainer'); if (!container) return;
       const q = (document.getElementById('savedQuotesSearch')?.value || '').toLowerCase().trim();
-      const list = savedQuotes.filter(item =>
-        !q ||
-        (item.customerName || '').toLowerCase().includes(q) ||
-        (item.date || '').toLowerCase().includes(q) ||
-        (item.tag || '').toLowerCase().includes(q)
-      );
+      const list = savedQuotes.filter(item => !q || (item.customerName || '').toLowerCase().includes(q) || (item.date || '').toLowerCase().includes(q) || (item.tag || '').toLowerCase().includes(q));
       if (list.length === 0) {
-        container.innerHTML = `<div class="empty-state">Kayıtlı eski teklif yok. Teklif hazırlayıp <strong>💾 Arşive Kaydet</strong> butonuna basabilirsin.</div>`;
-        return;
+        container.innerHTML = `<div class="empty-state">Kayıtlı eski teklif yok.</div>`; return;
       }
       container.innerHTML = list.map(item => `
         <div class="list-row" style="align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1984,66 +1898,37 @@
 
     // --- HAZIR TEKLİF ŞABLONLARI ---
     function openTemplatesModal() {
-      const inp = document.getElementById('newTemplateName');
-      if (inp) inp.value = '';
+      const inp = document.getElementById('newTemplateName'); if (inp) inp.value = '';
       renderTemplatesList();
       document.getElementById('templatesModal').classList.add('open');
     }
-    function closeTemplatesModal() {
-      document.getElementById('templatesModal').classList.remove('open');
-    }
+    function closeTemplatesModal() { document.getElementById('templatesModal').classList.remove('open'); }
     function saveCurrentAsTemplate() {
       const nameInput = document.getElementById('newTemplateName');
       const name = (nameInput?.value || '').trim();
-      if (!name) {
-        showToast('Lütfen bir şablon adı yaz');
-        return;
-      }
-      if (!quote.items || quote.items.length === 0) {
-        showToast('Önce teklife en az 1 kalem ekle');
-        return;
-      }
-      const tpl = {
-        id: 'tpl_' + Date.now(),
-        name,
-        items: JSON.parse(JSON.stringify(quote.items)),
-        notes: quote.notes || ''
-      };
-      quoteTemplates.unshift(tpl);
-      saveTemplatesToStorage();
+      if (!name) { showToast('Lütfen bir şablon adı yaz'); return; }
+      if (!quote.items || quote.items.length === 0) { showToast('Önce teklife en az 1 kalem ekle'); return; }
+      const tpl = { id: 'tpl_' + Date.now(), name, items: JSON.parse(JSON.stringify(quote.items)), notes: quote.notes || '' };
+      quoteTemplates.unshift(tpl); saveTemplatesToStorage(); playSaveBeep();
       if (nameInput) nameInput.value = '';
-      renderTemplatesList();
-      render();
-      showToast('Şablon kaydedildi');
+      renderTemplatesList(); render(); showToast('Şablon kaydedildi');
     }
     function applyTemplateToQuote(id) {
-      const tpl = quoteTemplates.find(t => t.id === id);
-      if (!tpl) return;
+      const tpl = quoteTemplates.find(t => t.id === id); if (!tpl) return;
       if (quote.items && quote.items.length > 0 && !confirm('Mevcut teklif kalemlerinin üzerine bu şablon yüklensin mi?')) return;
       quote.items = JSON.parse(JSON.stringify(tpl.items));
       if (tpl.notes) quote.notes = tpl.notes;
-      delete quote._archiveId;
-      saveQuoteToStorage();
-      quoteSubTab = 'form';
-      closeTemplatesModal();
-      render();
-      showToast('Şablon teklife uygulandı');
+      delete quote._archiveId; saveQuoteToStorage(); playSaveBeep();
+      quoteSubTab = 'form'; closeTemplatesModal(); render(); showToast('Şablon teklife uygulandı');
     }
     function deleteTemplate(id) {
       if (!confirm('Bu şablon silinsin mi?')) return;
       quoteTemplates = quoteTemplates.filter(t => t.id !== id);
-      saveTemplatesToStorage();
-      renderTemplatesList();
-      render();
-      showToast('Şablon silindi');
+      saveTemplatesToStorage(); renderTemplatesList(); render(); showToast('Şablon silindi');
     }
     function renderTemplatesList() {
-      const container = document.getElementById('templatesListContainer');
-      if (!container) return;
-      if (quoteTemplates.length === 0) {
-        container.innerHTML = `<div class="empty-state">Kayıtlı şablon yok. Teklif hazırlayıp yukarıdan şablon olarak kaydedebilirsin.</div>`;
-        return;
-      }
+      const container = document.getElementById('templatesListContainer'); if (!container) return;
+      if (quoteTemplates.length === 0) { container.innerHTML = `<div class="empty-state">Kayıtlı şablon yok.</div>`; return; }
       container.innerHTML = quoteTemplates.map(tpl => `
         <div class="list-row" style="align-items:center;">
           <div class="list-row-info">
@@ -2058,24 +1943,51 @@
       `).join('');
     }
 
-    function exportJSON() {
-      const backup = {
+    // --- YEDEKLEME, E-POSTA VE GERİ YÜKLEME ---
+    function getBackupObject() {
+      return {
         app: 'TK_Elektrik_Teklif_ve_Is_Plani',
-        version: 'v18',
+        version: 'v20',
         exportedAt: new Date().toISOString(),
-        jobs,
-        catalog,
-        customers,
-        quote,
-        savedQuotes,
-        quoteTemplates
+        jobs, catalog, customers, quote, savedQuotes, quoteTemplates, settings
       };
+    }
+
+    function exportJSON() {
+      const backup = getBackupObject();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
       a.download = `TK_Elektrik_Tam_Yedek_${getTodayISO()}.json`;
       a.click();
-      showToast('Tüm programın yedeği indirildi');
+      settings.lastBackupTime = new Date().toISOString();
+      saveSettings();
+      playSaveBeep();
+      render();
+      showToast('Tüm programın yedeği indirildi!');
     }
+
+    function sendBackupByEmail() {
+      exportJSON();
+      const to = encodeURIComponent(settings.backupEmail || '');
+      const subject = encodeURIComponent(`TK Elektrik Tam Yedek - ${formatDateDot(getTodayISO())}`);
+      const body = encodeURIComponent(`Merhaba,\n\nTK Elektrik İş Planı ve Teklif Sistemi tam yedeği (${formatDateDot(getTodayISO())}) cihazınızın İndirilenler (Downloads) klasörüne kaydedilmiştir.\n\nLütfen indirilen "TK_Elektrik_Tam_Yedek_${getTodayISO()}.json" dosyasını bu maile ek (ataşman) olarak ekleyip gönderin.`);
+      setTimeout(() => {
+        window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      }, 400);
+      showToast('Yedek indirildi. E-posta uygulamanıza ek olarak ekleyebilirsiniz.');
+    }
+
+    function openRestoreGuideModal() {
+      document.getElementById('restoreGuideModal').classList.add('open');
+    }
+    function closeRestoreGuideModal() {
+      document.getElementById('restoreGuideModal').classList.remove('open');
+    }
+    function triggerImportFilePicker() {
+      closeRestoreGuideModal();
+      document.getElementById('importFile').click();
+    }
+
     function importJSON(e) {
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -2083,10 +1995,7 @@
         try {
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data)) {
-            jobs = data;
-            saveJobsToStorage();
-            render();
-            showToast('Eski iş planı yedeği yüklendi');
+            jobs = data; saveJobsToStorage(); render(); playSaveBeep(); showToast('Eski iş planı yedeği yüklendi');
           } else if (data && typeof data === 'object') {
             if (Array.isArray(data.jobs)) { jobs = data.jobs; saveJobsToStorage(); }
             if (Array.isArray(data.catalog)) { catalog = data.catalog; saveCatalogToStorage(); }
@@ -2094,9 +2003,8 @@
             if (data.quote && typeof data.quote === 'object') { quote = data.quote; saveQuoteToStorage(); }
             if (Array.isArray(data.savedQuotes)) { savedQuotes = data.savedQuotes; saveSavedQuotesToStorage(); }
             if (Array.isArray(data.quoteTemplates)) { quoteTemplates = data.quoteTemplates; saveTemplatesToStorage(); }
-            updateDatalists();
-            render();
-            showToast('Tam yedek başarıyla geri yüklendi');
+            if (data.settings && typeof data.settings === 'object') { settings = { ...settings, ...data.settings }; saveSettings(); }
+            updateDatalists(); render(); playSaveBeep(); showToast('Tam yedek başarıyla geri yüklendi!');
           } else {
             showToast('Geçersiz yedek dosyası');
           }
@@ -2107,16 +2015,30 @@
       };
       reader.readAsText(file);
     }
-    function clearAllData() {
-      if (!confirm('Tüm iş kayıtları, ürün listesi, müşteriler ve eski teklifler silinecek. Emin misin?')) return;
-      jobs = []; catalog = []; customers = []; savedQuotes = [];
-      saveJobsToStorage(); saveCatalogToStorage(); saveCustomersToStorage(); saveSavedQuotesToStorage();
-      resetQuote();
-      render();
-      showToast('Tüm veriler temizlendi');
+
+    function checkAutoBackupReminder() {
+      if (!settings.backupIntervalDays || settings.backupIntervalDays <= 0) return;
+      const now = Date.now();
+      const last = settings.lastBackupTime ? new Date(settings.lastBackupTime).getTime() : 0;
+      const intervalMs = settings.backupIntervalDays * 24 * 60 * 60 * 1000;
+      if (!last || (now - last) >= intervalMs) {
+        setTimeout(() => {
+          if (confirm(`💾 Otomatik Yedek Hatırlatması (${settings.backupIntervalDays} gün):\n\nVerilerinizin güvenliği için şimdi tam yedek almak ister misiniz?`)) {
+            exportJSON();
+          }
+        }, 1200);
+      }
     }
 
-    try { render(); } catch (err) { console.error('Render hatası:', err); const c = document.getElementById('appContent'); if (c) c.innerHTML = '<div class="empty-state">Açılış hatası: ' + err.message + '</div>'; }
+    function clearAllData() {
+      if (!confirm('Tüm verileriniz silinecektir. Onaylıyor musunuz?')) return;
+      if (!confirm('Bu işlem geri alınamaz! Tüm kayıtları kalıcı olarak silmek istediğinize emin misiniz?')) return;
+      jobs = []; catalog = []; customers = []; savedQuotes = [];
+      saveJobsToStorage(); saveCatalogToStorage(); saveCustomersToStorage(); saveSavedQuotesToStorage();
+      resetQuote(); render(); showToast('Tüm veriler temizlendi');
+    }
+
+    try { render(); checkAutoBackupReminder(); } catch (err) { console.error('Render hatası:', err); const c = document.getElementById('appContent'); if (c) c.innerHTML = '<div class="empty-state">Açılış hatası: ' + err.message + '</div>'; }
     setInterval(checkReminders, 10000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
     window.addEventListener('focus', () => checkReminders());

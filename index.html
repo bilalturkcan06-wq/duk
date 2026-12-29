@@ -654,7 +654,7 @@
 
   <!-- Eski Tekliflerim Modal -->
   <div id="savedQuotesModal" class="modal-overlay" onclick="if(event.target===this) closeSavedQuotesModal()">
-    <div class="modal-box" style="max-width: 520px;">
+    <div class="modal-box" style="width: 96vw; max-width: 820px;">
       <div class="modal-header">
         <h2>🗂️ Eski Tekliflerim</h2>
         <button class="close-btn" onclick="closeSavedQuotesModal()">&times;</button>
@@ -664,6 +664,22 @@
       </div>
       <input type="text" id="savedQuotesSearch" class="search-box" placeholder="Müşteri adı veya tarih ara..." oninput="renderSavedQuotesList()" />
       <div id="savedQuotesListContainer" style="max-height: 55vh; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+
+  <!-- Hazır Teklif Şablonları Modal -->
+  <div id="templatesModal" class="modal-overlay" onclick="if(event.target===this) closeTemplatesModal()">
+    <div class="modal-box" style="width: 96vw; max-width: 720px;">
+      <div class="modal-header">
+        <h2>📋 Hazır Teklif Şablonları</h2>
+        <button class="close-btn" onclick="closeTemplatesModal()">&times;</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <input type="text" id="newTemplateName" class="search-box" style="flex:1; margin-bottom:0; min-width:180px;" placeholder="Yeni şablon adı (ör. Çatı Solar)" />
+        <button class="action-btn cal-btn" onclick="saveCurrentAsTemplate()">💾 Mevcut Kalemleri Şablon Yap</button>
+      </div>
+      <div id="templatesListContainer" style="max-height: 55vh; overflow-y: auto;"></div>
     </div>
   </div>
 
@@ -680,6 +696,7 @@
     const CATALOG_KEY = 'tk_elektrik_catalog_v1';
     const CUSTOMERS_KEY = 'tk_elektrik_customers_v1';
     const SAVED_QUOTES_KEY = 'tk_elektrik_saved_quotes_v1';
+    const TEMPLATES_KEY = 'tk_elektrik_templates_v1';
     let currentTab = 'today';
     let filterStatus = 'Tümü';
     let searchQuery = '';
@@ -757,6 +774,7 @@
     let catalog = loadCatalog();
     let customers = loadCustomers();
     let savedQuotes = loadSavedQuotes();
+    let quoteTemplates = loadTemplates();
 
     function saveJobsToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs)); }
     function saveQuoteToStorage() { localStorage.setItem(QUOTE_KEY, JSON.stringify(quote)); }
@@ -770,6 +788,41 @@
     }
     function saveSavedQuotesToStorage() {
       localStorage.setItem(SAVED_QUOTES_KEY, JSON.stringify(savedQuotes));
+    }
+    const DEFAULT_TEMPLATES = [
+      {
+        id: 'tpl_tarim_solar',
+        name: 'Tarımsal Sulama Güneş Enerjisi (Örnek)',
+        items: [
+          { desc: '550W Monokristal Güneş Paneli', qty: 18, unit: 'Adet', price: 0 },
+          { desc: '380V 10 kW Trifaze Solar Pompa Sürücüsü', qty: 1, unit: 'Adet', price: 0 },
+          { desc: 'DC/AC Koruma Panosu ve Sigorta Grubu', qty: 1, unit: 'Takım', price: 0 },
+          { desc: 'Solar Kablo ve Konnektör Seti', qty: 1, unit: 'Set', price: 0 },
+          { desc: 'Montaj ve Devreye Alma', qty: 1, unit: 'İşçilik', price: 0 }
+        ],
+        notes: 'Fiyatlara konstrüksiyon dahildir. Ödeme: %50 peşin, %50 iş bitiminde.'
+      },
+      {
+        id: 'tpl_ev_solar',
+        name: 'Ev Tipi Off-Grid Solar Sistem (Örnek)',
+        items: [
+          { desc: '550W Güneş Paneli', qty: 6, unit: 'Adet', price: 0 },
+          { desc: 'Solinved 6.2 kW Akıllı İnverter', qty: 1, unit: 'Adet', price: 0 },
+          { desc: '51V Lityum Batarya', qty: 1, unit: 'Adet', price: 0 },
+          { desc: 'DC Pano ve Kablolama', qty: 1, unit: 'Takım', price: 0 },
+          { desc: 'Montaj ve Devreye Alma', qty: 1, unit: 'İşçilik', price: 0 }
+        ],
+        notes: 'Fiyatlara KDV dahil değildir. Teklif 7 gün geçerlidir.'
+      }
+    ];
+    function loadTemplates() {
+      try {
+        const raw = localStorage.getItem(TEMPLATES_KEY);
+        return raw ? JSON.parse(raw) : DEFAULT_TEMPLATES;
+      } catch { return DEFAULT_TEMPLATES; }
+    }
+    function saveTemplatesToStorage() {
+      localStorage.setItem(TEMPLATES_KEY, JSON.stringify(quoteTemplates));
     }
 
     function updateDatalists() {
@@ -895,9 +948,10 @@
           <button class="sub-tab ${quoteSubTab === 'products' ? 'active' : ''}" onclick="quoteSubTab='products'; render()">📦 Ürünler (${catalog.length})</button>
           <button class="sub-tab ${quoteSubTab === 'customers' ? 'active' : ''}" onclick="quoteSubTab='customers'; render()">👥 Müşteriler (${customers.length})</button>
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <button class="action-btn" style="flex:1; background:#1e293b; color:#fff; border:1px solid #334155;" onclick="openSavedQuotesModal()">🗂️ Eski Tekliflerim (${savedQuotes.length})</button>
-          <button class="action-btn cal-btn" style="flex:1;" onclick="saveCurrentQuoteToArchive(false)">💾 Teklifi Arşive Kaydet</button>
+        <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="action-btn" style="flex:1; min-width:130px; background:#1e293b; color:#fff; border:1px solid #334155;" onclick="openSavedQuotesModal()">🗂️ Eski Tekliflerim (${savedQuotes.length})</button>
+          <button class="action-btn" style="flex:1; min-width:110px; background:#0f172a; color:#fbbf24; border:1px solid #b45309;" onclick="openTemplatesModal()">📋 Şablonlar (${quoteTemplates.length})</button>
+          <button class="action-btn cal-btn" style="flex:1; min-width:130px;" onclick="saveCurrentQuoteToArchive(false)">💾 Arşive Kaydet</button>
         </div>
       `;
 
@@ -968,7 +1022,10 @@
         <div class="panel-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h3 style="margin:0;">Müşteri / Firma Bilgileri</h3>
-            <button class="action-btn cal-btn" onclick="openPickerModal('customer')">👥 Listeden Seç</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="action-btn" style="background:#0f172a; color:#38bdf8; border:1px solid #0284c7;" onclick="pickCustomerFromPhoneContacts()">📇 Rehberden Seç</button>
+              <button class="action-btn cal-btn" onclick="openPickerModal('customer')">👥 Listeden Seç</button>
+            </div>
           </div>
           <div class="form-group">
             <label>Müşteri / Firma Adı</label>
@@ -1110,6 +1167,42 @@
       const c = customers[idx]; if (!c) return;
       quote.customer = c.name; quote.contact = c.contact || '';
       saveQuoteToStorage(); quoteSubTab = 'form'; render(); showToast(`${c.name} seçildi`);
+    }
+
+    
+    // --- TELEFON REHBERİNDEN KİŞİ SEÇ (Contact Picker API) ---
+    async function pickCustomerFromPhoneContacts() {
+      if (!('contacts' in navigator && 'ContactsManager' in window)) {
+        showToast('Bu tarayıcı/uygulama rehber seçimini desteklemiyor. Chrome (Android) kullanabilir veya elle yazabilirsin.');
+        return;
+      }
+      try {
+        const props = ['name', 'tel'];
+        const opts = { multiple: false };
+        const contacts = await navigator.contacts.select(props, opts);
+        if (!contacts || contacts.length === 0) return;
+        const c = contacts[0];
+        const name = (c.name && c.name[0]) ? c.name[0].trim() : '';
+        const tel = (c.tel && c.tel[0]) ? c.tel[0].trim() : '';
+
+        if (name) {
+          quote.customer = name;
+          const nameInput = document.getElementById('qCustomerInput');
+          if (nameInput) nameInput.value = name;
+        }
+        if (tel) {
+          quote.contact = tel;
+          const contactInput = document.getElementById('qContactInput');
+          if (contactInput) contactInput.value = tel;
+        }
+        saveQuoteToStorage();
+        showToast('Kişi rehberden eklendi. Kutulardan elle düzenleyebilirsin.');
+      } catch (err) {
+        // Kullanıcı iptal ettiyse sessiz kal
+        if (err && err.name !== 'AbortError') {
+          showToast('Rehberden seçim yapılamadı.');
+        }
+      }
     }
 
     function openPickerModal(type) {
@@ -1765,11 +1858,13 @@
       const id = quote._archiveId || ('qt_' + Date.now());
       const snapshot = JSON.parse(JSON.stringify(quote));
       snapshot._archiveId = id;
+      const prevEntry = savedQuotes.find(x => x.id === id);
       const entry = {
         id,
         date: qDate,
         customerName: custName,
         total: totals.grandTotal,
+        tag: prevEntry ? (prevEntry.tag || '') : '',
         updatedAt: new Date().toISOString(),
         data: snapshot
       };
@@ -1810,6 +1905,23 @@
       render();
       showToast('Teklif arşivden silindi');
     }
+    function setArchivedQuoteTag(id, tagValue) {
+      const found = savedQuotes.find(x => x.id === id);
+      if (!found) return;
+      found.tag = tagValue;
+      saveSavedQuotesToStorage();
+      renderSavedQuotesList();
+    }
+    function getTagBadgeHtml(tag) {
+      if (!tag) return '';
+      const styles = {
+        'Taslak': 'background:#334155;color:#e2e8f0;',
+        'Gönderildi': 'background:#1d4ed8;color:#fff;',
+        'Onaylandı': 'background:#15803d;color:#fff;',
+        'Reddedildi': 'background:#b91c1c;color:#fff;'
+      };
+      return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;margin-left:6px;${styles[tag] || styles['Taslak']}">${escapeHtml(tag)}</span>`;
+    }
     function renderSavedQuotesList() {
       const container = document.getElementById('savedQuotesListContainer');
       if (!container) return;
@@ -1817,21 +1929,105 @@
       const list = savedQuotes.filter(item =>
         !q ||
         (item.customerName || '').toLowerCase().includes(q) ||
-        (item.date || '').toLowerCase().includes(q)
+        (item.date || '').toLowerCase().includes(q) ||
+        (item.tag || '').toLowerCase().includes(q)
       );
       if (list.length === 0) {
-        container.innerHTML = `<div class="empty-state">Kayıtlı eski teklif yok. Teklif hazırlayıp <strong>💾 Teklifi Arşive Kaydet</strong> butonuna basabilirsin.</div>`;
+        container.innerHTML = `<div class="empty-state">Kayıtlı eski teklif yok. Teklif hazırlayıp <strong>💾 Arşive Kaydet</strong> butonuna basabilirsin.</div>`;
         return;
       }
       container.innerHTML = list.map(item => `
-        <div class="list-row" style="align-items:center;">
-          <div class="list-row-info">
-            <div class="list-row-title">${escapeHtml(item.customerName || 'İsimsiz Müşteri')}</div>
+        <div class="list-row" style="align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="list-row-info" style="min-width:180px;">
+            <div class="list-row-title">${escapeHtml(item.customerName || 'İsimsiz Müşteri')}${getTagBadgeHtml(item.tag)}</div>
             <div class="list-row-sub">📅 ${escapeHtml(formatDateDot(item.date))} • <strong>${formatTL(item.total || 0)} TL</strong></div>
           </div>
-          <div class="list-row-btns">
+          <div class="list-row-btns" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <select onchange="setArchivedQuoteTag('${item.id}', this.value)" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px 6px;font-size:12px;">
+              <option value="" ${!item.tag ? 'selected' : ''}>Etiket Yok</option>
+              <option value="Taslak" ${item.tag === 'Taslak' ? 'selected' : ''}>Taslak</option>
+              <option value="Gönderildi" ${item.tag === 'Gönderildi' ? 'selected' : ''}>Gönderildi</option>
+              <option value="Onaylandı" ${item.tag === 'Onaylandı' ? 'selected' : ''}>Onaylandı</option>
+              <option value="Reddedildi" ${item.tag === 'Reddedildi' ? 'selected' : ''}>Reddedildi</option>
+            </select>
             <button class="q-icon-btn" onclick="loadArchivedQuote('${item.id}')" title="Aç / Güncelle">✏️</button>
             <button class="q-icon-btn del" onclick="deleteArchivedQuote('${item.id}')" title="Sil">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- HAZIR TEKLİF ŞABLONLARI ---
+    function openTemplatesModal() {
+      const inp = document.getElementById('newTemplateName');
+      if (inp) inp.value = '';
+      renderTemplatesList();
+      document.getElementById('templatesModal').classList.add('open');
+    }
+    function closeTemplatesModal() {
+      document.getElementById('templatesModal').classList.remove('open');
+    }
+    function saveCurrentAsTemplate() {
+      const nameInput = document.getElementById('newTemplateName');
+      const name = (nameInput?.value || '').trim();
+      if (!name) {
+        showToast('Lütfen bir şablon adı yaz');
+        return;
+      }
+      if (!quote.items || quote.items.length === 0) {
+        showToast('Önce teklife en az 1 kalem ekle');
+        return;
+      }
+      const tpl = {
+        id: 'tpl_' + Date.now(),
+        name,
+        items: JSON.parse(JSON.stringify(quote.items)),
+        notes: quote.notes || ''
+      };
+      quoteTemplates.unshift(tpl);
+      saveTemplatesToStorage();
+      if (nameInput) nameInput.value = '';
+      renderTemplatesList();
+      render();
+      showToast('Şablon kaydedildi');
+    }
+    function applyTemplateToQuote(id) {
+      const tpl = quoteTemplates.find(t => t.id === id);
+      if (!tpl) return;
+      if (quote.items && quote.items.length > 0 && !confirm('Mevcut teklif kalemlerinin üzerine bu şablon yüklensin mi?')) return;
+      quote.items = JSON.parse(JSON.stringify(tpl.items));
+      if (tpl.notes) quote.notes = tpl.notes;
+      delete quote._archiveId;
+      saveQuoteToStorage();
+      quoteSubTab = 'form';
+      closeTemplatesModal();
+      render();
+      showToast('Şablon teklife uygulandı');
+    }
+    function deleteTemplate(id) {
+      if (!confirm('Bu şablon silinsin mi?')) return;
+      quoteTemplates = quoteTemplates.filter(t => t.id !== id);
+      saveTemplatesToStorage();
+      renderTemplatesList();
+      render();
+      showToast('Şablon silindi');
+    }
+    function renderTemplatesList() {
+      const container = document.getElementById('templatesListContainer');
+      if (!container) return;
+      if (quoteTemplates.length === 0) {
+        container.innerHTML = `<div class="empty-state">Kayıtlı şablon yok. Teklif hazırlayıp yukarıdan şablon olarak kaydedebilirsin.</div>`;
+        return;
+      }
+      container.innerHTML = quoteTemplates.map(tpl => `
+        <div class="list-row" style="align-items:center;">
+          <div class="list-row-info">
+            <div class="list-row-title">${escapeHtml(tpl.name)}</div>
+            <div class="list-row-sub">${(tpl.items || []).length} kalem</div>
+          </div>
+          <div class="list-row-btns">
+            <button class="action-btn cal-btn" style="padding:5px 10px;font-size:12px;" onclick="applyTemplateToQuote('${tpl.id}')">Uygula</button>
+            <button class="q-icon-btn del" onclick="deleteTemplate('${tpl.id}')" title="Sil">🗑️</button>
           </div>
         </div>
       `).join('');
@@ -1840,13 +2036,14 @@
     function exportJSON() {
       const backup = {
         app: 'TK_Elektrik_Teklif_ve_Is_Plani',
-        version: 'v12',
+        version: 'v15',
         exportedAt: new Date().toISOString(),
         jobs,
         catalog,
         customers,
         quote,
-        savedQuotes
+        savedQuotes,
+        quoteTemplates
       };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
@@ -1871,6 +2068,7 @@
             if (Array.isArray(data.customers)) { customers = data.customers; saveCustomersToStorage(); }
             if (data.quote && typeof data.quote === 'object') { quote = data.quote; saveQuoteToStorage(); }
             if (Array.isArray(data.savedQuotes)) { savedQuotes = data.savedQuotes; saveSavedQuotesToStorage(); }
+            if (Array.isArray(data.quoteTemplates)) { quoteTemplates = data.quoteTemplates; saveTemplatesToStorage(); }
             updateDatalists();
             render();
             showToast('Tam yedek başarıyla geri yüklendi');
@@ -1894,7 +2092,9 @@
     }
 
     render();
-    setInterval(checkReminders, 30000);
+    setInterval(checkReminders, 10000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
+    window.addEventListener('focus', () => checkReminders());
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
     }

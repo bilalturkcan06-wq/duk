@@ -651,6 +651,22 @@
     </div>
   </div>
 
+
+  <!-- Eski Tekliflerim Modal -->
+  <div id="savedQuotesModal" class="modal-overlay" onclick="if(event.target===this) closeSavedQuotesModal()">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2>🗂️ Eski Tekliflerim</h2>
+        <button class="close-btn" onclick="closeSavedQuotesModal()">&times;</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="action-btn cal-btn" style="flex:1;" onclick="saveCurrentQuoteToArchive(false)">💾 Mevcut Teklifi Kaydet</button>
+      </div>
+      <input type="text" id="savedQuotesSearch" class="search-box" placeholder="Müşteri adı veya tarih ara..." oninput="renderSavedQuotesList()" />
+      <div id="savedQuotesListContainer" style="max-height: 55vh; overflow-y: auto;"></div>
+    </div>
+  </div>
+
   <!-- Autocomplete Datalists -->
   <datalist id="customerSuggestions"></datalist>
   <datalist id="productSuggestions"></datalist>
@@ -663,6 +679,7 @@
     const QUOTE_KEY = 'tk_elektrik_quote_v2';
     const CATALOG_KEY = 'tk_elektrik_catalog_v1';
     const CUSTOMERS_KEY = 'tk_elektrik_customers_v1';
+    const SAVED_QUOTES_KEY = 'tk_elektrik_saved_quotes_v1';
     let currentTab = 'today';
     let filterStatus = 'Tümü';
     let searchQuery = '';
@@ -739,11 +756,21 @@
     let quote = loadQuote();
     let catalog = loadCatalog();
     let customers = loadCustomers();
+    let savedQuotes = loadSavedQuotes();
 
     function saveJobsToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs)); }
     function saveQuoteToStorage() { localStorage.setItem(QUOTE_KEY, JSON.stringify(quote)); }
     function saveCatalogToStorage() { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); updateDatalists(); }
     function saveCustomersToStorage() { localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers)); updateDatalists(); }
+    function loadSavedQuotes() {
+      try {
+        const raw = localStorage.getItem(SAVED_QUOTES_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch { return []; }
+    }
+    function saveSavedQuotesToStorage() {
+      localStorage.setItem(SAVED_QUOTES_KEY, JSON.stringify(savedQuotes));
+    }
 
     function updateDatalists() {
       const cList = document.getElementById('customerSuggestions');
@@ -867,6 +894,10 @@
           <button class="sub-tab ${quoteSubTab === 'form' ? 'active' : ''}" onclick="quoteSubTab='form'; render()">🧾 Teklif Formu</button>
           <button class="sub-tab ${quoteSubTab === 'products' ? 'active' : ''}" onclick="quoteSubTab='products'; render()">📦 Ürünler (${catalog.length})</button>
           <button class="sub-tab ${quoteSubTab === 'customers' ? 'active' : ''}" onclick="quoteSubTab='customers'; render()">👥 Müşteriler (${customers.length})</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button class="action-btn" style="flex:1; background:#1e293b; color:#fff; border:1px solid #334155;" onclick="openSavedQuotesModal()">🗂️ Eski Tekliflerim (${savedQuotes.length})</button>
+          <button class="action-btn cal-btn" style="flex:1;" onclick="saveCurrentQuoteToArchive(false)">💾 Teklifi Arşive Kaydet</button>
         </div>
       `;
 
@@ -1351,40 +1382,92 @@
         await document.fonts.ready;
       }
 
-      // 2. Varsa tüm resimlerin yüklenmesini ve decode olmasını bekle
-      const images = Array.from(element.querySelectorAll('img'));
-      if (images.length > 0) {
-        await Promise.all(
-          images.map(img => {
-            if (img.complete) {
-              return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-            }
-            return new Promise(resolve => {
-              img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(resolve);
-              img.onerror = resolve;
-            });
-          })
-        );
+      // 1b. html2canvas'ın SVG logoyu (gradient/textPath vb.) kaybetmemesi için SVG'leri geçici olarak yüksek çözünürlüklü PNG <img>'e çevir
+      const svgReplacements = [];
+      const svgs = Array.from(element.querySelectorAll('svg'));
+      for (const svg of svgs) {
+        try {
+          const rect = svg.getBoundingClientRect();
+          const w = Math.max(Math.round(rect.width) || 64, 64);
+          const h = Math.max(Math.round(rect.height) || 64, 64);
+          const clone = svg.cloneNode(true);
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          clone.setAttribute('width', String(w * 3));
+          clone.setAttribute('height', String(h * 3));
+          const svgStr = new XMLSerializer().serializeToString(clone);
+          const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+
+          const pngDataUrl = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = w * 3;
+              canvas.height = h * 3;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/png'));
+            };
+            img.onerror = reject;
+            img.src = svgDataUrl;
+          });
+
+          const replacementImg = document.createElement('img');
+          replacementImg.src = pngDataUrl;
+          replacementImg.style.width = w + 'px';
+          replacementImg.style.height = h + 'px';
+          replacementImg.style.display = 'inline-block';
+          replacementImg.style.objectFit = 'contain';
+          replacementImg.className = svg.getAttribute('class') || '';
+          svg.parentNode.replaceChild(replacementImg, svg);
+          svgReplacements.push({ svg, replacementImg });
+        } catch (err) {
+          console.warn('SVG->PNG logo dönüştürme hatası:', err);
+        }
       }
 
-      // 3. Render için ekran yerleşiminin oturmasını bekle
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      try {
+        // 2. Varsa tüm resimlerin yüklenmesini ve decode olmasını bekle
+        const images = Array.from(element.querySelectorAll('img'));
+        if (images.length > 0) {
+          await Promise.all(
+            images.map(img => {
+              if (img.complete) {
+                return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+              }
+              return new Promise(resolve => {
+                img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(resolve);
+                img.onerror = resolve;
+              });
+            })
+          );
+        }
 
-      const opt = {
-        margin: [6, 6, 6, 6],
-        filename: getQuotePdfFileName(),
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff',
-          scrollX: 0,
-          scrollY: 0,
-          windowWidth: element.scrollWidth || 800
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-      return await html2pdf().set(opt).from(element).outputPdf('blob');
+        // 3. Render için ekran yerleşiminin oturmasını bekle
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const opt = {
+          margin: [6, 6, 6, 6],
+          filename: getQuotePdfFileName(),
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: element.scrollWidth || 800
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        return await html2pdf().set(opt).from(element).outputPdf('blob');
+      } finally {
+        // 4. Geçici PNG <img> yerine orijinal <svg> logoları geri koy
+        for (const item of svgReplacements) {
+          if (item.replacementImg.parentNode) {
+            item.replacementImg.parentNode.replaceChild(item.svg, item.replacementImg);
+          }
+        }
+      }
     }
 
     async function sendQuoteWhatsApp() {
@@ -1664,13 +1747,151 @@
         if (now >= triggerTime && now - triggerTime < 300000) triggerAlarm(j);
       });
     }
-    function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(jobs, null, 2)], { type: 'application/json' })); a.download = `TK_Elektrik_Yedek_${getTodayISO()}.json`; a.click(); showToast('Yedek indirildi'); }
+    
+    // --- ESKİ TEKLİFLERİM (ARŞİV) ---
+    function openSavedQuotesModal() {
+      const s = document.getElementById('savedQuotesSearch');
+      if (s) s.value = '';
+      renderSavedQuotesList();
+      document.getElementById('savedQuotesModal').classList.add('open');
+    }
+    function closeSavedQuotesModal() {
+      document.getElementById('savedQuotesModal').classList.remove('open');
+    }
+    function saveCurrentQuoteToArchive(silent = false) {
+      const custName = (quote.customerName || '').trim() || 'İsimsiz Müşteri';
+      const qDate = quote.date || getTodayISO();
+      const totals = getQuoteTotals();
+      const id = quote._archiveId || ('qt_' + Date.now());
+      const snapshot = JSON.parse(JSON.stringify(quote));
+      snapshot._archiveId = id;
+      const entry = {
+        id,
+        date: qDate,
+        customerName: custName,
+        total: totals.grandTotal,
+        updatedAt: new Date().toISOString(),
+        data: snapshot
+      };
+      const existingIdx = savedQuotes.findIndex(x => x.id === id);
+      if (existingIdx >= 0) {
+        savedQuotes[existingIdx] = entry;
+        if (!silent) showToast('Eski teklif güncellendi');
+      } else {
+        quote._archiveId = id;
+        saveQuoteToStorage();
+        savedQuotes.unshift(entry);
+        if (!silent) showToast('Teklif Eski Tekliflerim listesine kaydedildi');
+      }
+      saveSavedQuotesToStorage();
+      renderSavedQuotesList();
+      render();
+    }
+    function loadArchivedQuote(id) {
+      const found = savedQuotes.find(x => x.id === id);
+      if (!found) return;
+      quote = JSON.parse(JSON.stringify(found.data));
+      quote._archiveId = found.id;
+      saveQuoteToStorage();
+      quoteSubTab = 'form';
+      closeSavedQuotesModal();
+      render();
+      showToast('Eski teklif açıldı. Değişiklik yapıp güncelleyebilirsin.');
+    }
+    function deleteArchivedQuote(id) {
+      if (!confirm('Bu eski teklif silinsin mi?')) return;
+      savedQuotes = savedQuotes.filter(x => x.id !== id);
+      if (quote._archiveId === id) {
+        delete quote._archiveId;
+        saveQuoteToStorage();
+      }
+      saveSavedQuotesToStorage();
+      renderSavedQuotesList();
+      render();
+      showToast('Teklif arşivden silindi');
+    }
+    function renderSavedQuotesList() {
+      const container = document.getElementById('savedQuotesListContainer');
+      if (!container) return;
+      const q = (document.getElementById('savedQuotesSearch')?.value || '').toLowerCase().trim();
+      const list = savedQuotes.filter(item =>
+        !q ||
+        (item.customerName || '').toLowerCase().includes(q) ||
+        (item.date || '').toLowerCase().includes(q)
+      );
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">Kayıtlı eski teklif yok. Teklif hazırlayıp <strong>💾 Teklifi Arşive Kaydet</strong> butonuna basabilirsin.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="list-row" style="align-items:center;">
+          <div class="list-row-info">
+            <div class="list-row-title">${escapeHtml(item.customerName || 'İsimsiz Müşteri')}</div>
+            <div class="list-row-sub">📅 ${escapeHtml(formatDateDot(item.date))} • <strong>${formatTL(item.total || 0)} TL</strong></div>
+          </div>
+          <div class="list-row-btns">
+            <button class="q-icon-btn" onclick="loadArchivedQuote('${item.id}')" title="Aç / Güncelle">✏️</button>
+            <button class="q-icon-btn del" onclick="deleteArchivedQuote('${item.id}')" title="Sil">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportJSON() {
+      const backup = {
+        app: 'TK_Elektrik_Teklif_ve_Is_Plani',
+        version: 'v12',
+        exportedAt: new Date().toISOString(),
+        jobs,
+        catalog,
+        customers,
+        quote,
+        savedQuotes
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+      a.download = `TK_Elektrik_Tam_Yedek_${getTodayISO()}.json`;
+      a.click();
+      showToast('Tüm programın yedeği indirildi');
+    }
     function importJSON(e) {
-      const file = e.target.files[0]; if (!file) return; const reader = new FileReader();
-      reader.onload = ev => { try { const data = JSON.parse(ev.target.result); if (Array.isArray(data)) { jobs = data; saveJobsToStorage(); render(); showToast('Yedek başarıyla yüklendi'); } } catch { showToast('Geçersiz yedek dosyası'); } };
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data)) {
+            jobs = data;
+            saveJobsToStorage();
+            render();
+            showToast('Eski iş planı yedeği yüklendi');
+          } else if (data && typeof data === 'object') {
+            if (Array.isArray(data.jobs)) { jobs = data.jobs; saveJobsToStorage(); }
+            if (Array.isArray(data.catalog)) { catalog = data.catalog; saveCatalogToStorage(); }
+            if (Array.isArray(data.customers)) { customers = data.customers; saveCustomersToStorage(); }
+            if (data.quote && typeof data.quote === 'object') { quote = data.quote; saveQuoteToStorage(); }
+            if (Array.isArray(data.savedQuotes)) { savedQuotes = data.savedQuotes; saveSavedQuotesToStorage(); }
+            updateDatalists();
+            render();
+            showToast('Tam yedek başarıyla geri yüklendi');
+          } else {
+            showToast('Geçersiz yedek dosyası');
+          }
+        } catch {
+          showToast('Geçersiz yedek dosyası');
+        }
+        e.target.value = '';
+      };
       reader.readAsText(file);
     }
-    function clearAllData() { if (!confirm('Tüm iş kayıtların silinecek. Emin misin?')) return; jobs = []; saveJobsToStorage(); render(); showToast('Tüm veriler temizlendi'); }
+    function clearAllData() {
+      if (!confirm('Tüm iş kayıtları, ürün listesi, müşteriler ve eski teklifler silinecek. Emin misin?')) return;
+      jobs = []; catalog = []; customers = []; savedQuotes = [];
+      saveJobsToStorage(); saveCatalogToStorage(); saveCustomersToStorage(); saveSavedQuotesToStorage();
+      resetQuote();
+      render();
+      showToast('Tüm veriler temizlendi');
+    }
 
     render();
     setInterval(checkReminders, 30000);

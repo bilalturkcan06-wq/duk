@@ -1341,14 +1341,49 @@
 
     async function generateQuotePdfBlob() {
       const element = document.getElementById('quotePaperContent');
+      if (!element) {
+        throw new Error('quotePaperContent not found');
+      }
       if (typeof html2pdf === 'undefined') {
         throw new Error('html2pdf not loaded');
       }
+
+      // 1. Web fontlarının yüklenmesini bekle
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      // 2. Varsa tüm resimlerin yüklenmesini ve decode olmasını bekle
+      const images = Array.from(element.querySelectorAll('img'));
+      if (images.length > 0) {
+        await Promise.all(
+          images.map(img => {
+            if (img.complete) {
+              return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+            }
+            return new Promise(resolve => {
+              img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(resolve);
+              img.onerror = resolve;
+            });
+          })
+        );
+      }
+
+      // 3. Render için ekran yerleşiminin oturmasını bekle
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
       const opt = {
         margin: [6, 6, 6, 6],
         filename: getQuotePdfFileName(),
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: element.scrollWidth || 800
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
       return await html2pdf().set(opt).from(element).outputPdf('blob');

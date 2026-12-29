@@ -608,8 +608,12 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Birim Fiyat (TL) *</label>
+            <label>Satış Fiyatı (TL) *</label>
             <input type="number" id="catPrice" step="any" min="0" required placeholder="0,00" />
+          </div>
+          <div class="form-group">
+            <label>Alış Fiyatı (TL)</label>
+            <input type="number" id="catCost" step="any" min="0" placeholder="0,00" />
           </div>
         </div>
         <button type="submit" class="btn-block btn-gold">Ürünü Kaydet</button>
@@ -935,10 +939,12 @@
 
     function getQuoteTotals() {
       const subTotal = quote.items.reduce((acc, it) => acc + (Number(it.qty) * Number(it.price)), 0);
+      const totalCost = quote.items.reduce((acc, it) => acc + (Number(it.qty) * (Number(it.cost) || 0)), 0);
+      const profit = subTotal - totalCost;
       const vatRate = Number(quote.vatRate) || 0;
       const vatAmount = subTotal * (vatRate / 100);
       const grandTotal = subTotal + vatAmount;
-      return { subTotal, vatRate, vatAmount, grandTotal };
+      return { subTotal, totalCost, profit, vatRate, vatAmount, grandTotal };
     }
 
     function renderQuoteTab() {
@@ -970,7 +976,7 @@
               <div class="list-row">
                 <div class="list-row-info">
                   <div class="list-row-title">${escapeHtml(p.desc)}</div>
-                  <div class="list-row-sub">${escapeHtml(p.unit)} • <strong>${formatTL(p.price)} TL</strong></div>
+                  <div class="list-row-sub">${escapeHtml(p.unit)} • Satış: <strong>${formatTL(p.price)} TL</strong>${Number(p.cost) > 0 ? ` • Alış: ${formatTL(p.cost)} TL` : ''}</div>
                 </div>
                 <div class="list-row-btns">
                   <button class="q-icon-btn" onclick="quickAddProductToQuote(${p._idx})" title="Teklife Ekle">➕</button>
@@ -1011,7 +1017,7 @@
         `;
       }
 
-      const { subTotal, vatRate, vatAmount, grandTotal } = getQuoteTotals();
+      const { subTotal, totalCost, profit, vatRate, vatAmount, grandTotal } = getQuoteTotals();
       return `
         <div class="section-title">
           <span>🧾 Fiyat Teklifi Formu</span>
@@ -1064,7 +1070,7 @@
               <div class="q-item-row">
                 <div class="q-item-info">
                   <div class="q-item-name">${idx + 1}. ${escapeHtml(it.desc)}</div>
-                  <div class="q-item-sub">${it.qty} ${it.unit} &times; ${formatTL(it.price)} TL</div>
+                  <div class="q-item-sub">${it.qty} ${it.unit} &times; Satış: ${formatTL(it.price)} TL${Number(it.cost) > 0 ? ` • <span style="color:#f59e0b;">Alış: ${formatTL(it.cost)} TL</span> • <span style="color:#10B981;">Fark: ${formatTL((Number(it.price) - Number(it.cost)) * Number(it.qty))} TL</span>` : ''}</div>
                 </div>
                 <div class="q-item-total">${formatTL(it.qty * it.price)} TL</div>
                 <div class="q-item-btns">
@@ -1075,8 +1081,14 @@
             `).join('')
           }
           <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:10px; font-size:13px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#f59e0b;">
+              <span>Toplam Alış (Maliyet):</span><span>${formatTL(totalCost)} TL</span>
+            </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:var(--muted);">
-              <span>Ara Toplam:</span><span>${formatTL(subTotal)} TL</span>
+              <span>Toplam Satış (Ara Toplam):</span><span>${formatTL(subTotal)} TL</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-weight:700; color:${profit >= 0 ? '#10B981' : '#ef4444'};">
+              <span>Fark (Net Kâr):</span><span>${formatTL(profit)} TL</span>
             </div>
             <div style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--muted);">
               <span>KDV (%${vatRate}):</span><span>${formatTL(vatAmount)} TL</span>
@@ -1104,6 +1116,7 @@
         document.getElementById('catDesc').value = catalog[idx].desc;
         document.getElementById('catUnit').value = catalog[idx].unit || 'Adet';
         document.getElementById('catPrice').value = catalog[idx].price;
+        document.getElementById('catCost').value = catalog[idx].cost !== undefined ? catalog[idx].cost : '';
       } else {
         document.getElementById('catalogModalTitle').textContent = 'Ürün Listesine Ekle';
       }
@@ -1116,7 +1129,8 @@
       const item = {
         desc: document.getElementById('catDesc').value.trim(),
         unit: document.getElementById('catUnit').value,
-        price: Number(document.getElementById('catPrice').value) || 0
+        price: Number(document.getElementById('catPrice').value) || 0,
+        cost: Number(document.getElementById('catCost').value) || 0
       };
       if (idx >= 0) { catalog[idx] = item; showToast('Ürün güncellendi'); }
       else { catalog.push(item); showToast('Ürün listeye eklendi'); }
@@ -1131,7 +1145,7 @@
       const ans = prompt(`${p.desc} - Kaç ${p.unit || 'Adet'} eklensin?`, '1');
       if (ans === null) return;
       const qty = Number(ans.replace(',', '.')) || 1;
-      quote.items.push({ desc: p.desc, qty: qty, unit: p.unit || 'Adet', price: Number(p.price) || 0 });
+      quote.items.push({ desc: p.desc, qty: qty, unit: p.unit || 'Adet', price: Number(p.price) || 0, cost: Number(p.cost) || 0 });
       saveQuoteToStorage(); quoteSubTab = 'form'; render(); showToast(`${p.desc} (${qty} ${p.unit || 'Adet'}) eklendi`);
     }
 
@@ -1254,7 +1268,7 @@
         quote.items[existingIdx].qty = Number(quote.items[existingIdx].qty) + qty;
         showToast(`${p.desc} (${qty} ${p.unit || 'Adet'} daha eklendi)`);
       } else {
-        quote.items.push({ desc: p.desc, qty: qty, unit: p.unit || 'Adet', price: Number(p.price) || 0 });
+        quote.items.push({ desc: p.desc, qty: qty, unit: p.unit || 'Adet', price: Number(p.price) || 0, cost: Number(p.cost) || 0 });
         showToast(`${p.desc} (${qty} ${p.unit || 'Adet'}) eklendi`);
       }
       saveQuoteToStorage(); closePickerModal(); render();
@@ -1285,9 +1299,13 @@
               <select id="qiUnit_${r}">${unitOpts}</select>
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label>B. Fiyat (TL)</label>
+              <label>Satış (TL)</label>
               <input type="number" id="qiPrice_${r}" step="any" min="0" value="${data.price !== undefined ? data.price : ''}" placeholder="0,00" />
             </div>
+          </div>
+          <div class="form-group" style="margin-top:8px; margin-bottom:0;">
+            <label style="color:#f59e0b;">Alış Fiyatı (TL) - Sadece sen görürsün</label>
+            <input type="number" id="qiCost_${r}" step="any" min="0" value="${data.cost !== undefined ? data.cost : ''}" placeholder="0,00" />
           </div>
         </div>
       `;
@@ -1298,6 +1316,8 @@
       if (found) {
         document.getElementById(`qiUnit_${r}`).value = found.unit || 'Adet';
         document.getElementById(`qiPrice_${r}`).value = found.price;
+        const costEl = document.getElementById(`qiCost_${r}`);
+        if (costEl) costEl.value = found.cost !== undefined ? found.cost : '';
       }
     }
 
@@ -1326,7 +1346,8 @@
           desc,
           qty: Number(document.getElementById('qiQty_0').value) || 1,
           unit: document.getElementById('qiUnit_0').value,
-          price: Number(document.getElementById('qiPrice_0').value) || 0
+          price: Number(document.getElementById('qiPrice_0').value) || 0,
+          cost: Number(document.getElementById('qiCost_0')?.value) || 0
         };
         quote.items[idx] = item;
         showToast('Ürün güncellendi');
@@ -1341,7 +1362,8 @@
             desc,
             qty: Number(document.getElementById(`qiQty_${r}`).value) || 1,
             unit: document.getElementById(`qiUnit_${r}`).value,
-            price: Number(document.getElementById(`qiPrice_${r}`).value) || 0
+            price: Number(document.getElementById(`qiPrice_${r}`).value) || 0,
+            cost: Number(document.getElementById(`qiCost_${r}`)?.value) || 0
           };
           quote.items.push(item);
             added++;
@@ -1864,6 +1886,9 @@
         date: qDate,
         customerName: custName,
         total: totals.grandTotal,
+        subTotal: totals.subTotal,
+        totalCost: totals.totalCost,
+        profit: totals.profit,
         tag: prevEntry ? (prevEntry.tag || '') : '',
         updatedAt: new Date().toISOString(),
         data: snapshot
@@ -1940,7 +1965,7 @@
         <div class="list-row" style="align-items:center; gap:10px; flex-wrap:wrap;">
           <div class="list-row-info" style="min-width:180px;">
             <div class="list-row-title">${escapeHtml(item.customerName || 'İsimsiz Müşteri')}${getTagBadgeHtml(item.tag)}</div>
-            <div class="list-row-sub">📅 ${escapeHtml(formatDateDot(item.date))} • <strong>${formatTL(item.total || 0)} TL</strong></div>
+            <div class="list-row-sub">📅 ${escapeHtml(formatDateDot(item.date))} • Satış: <strong>${formatTL(item.total || 0)} TL</strong>${(item.totalCost > 0 || item.profit !== undefined) ? ` • <span style="color:#f59e0b;">Alış: ${formatTL(item.totalCost || 0)} TL</span> • <span style="color:${(item.profit || 0) >= 0 ? '#10B981' : '#ef4444'};">Fark: ${formatTL(item.profit || 0)} TL</span>` : ''}</div>
           </div>
           <div class="list-row-btns" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <select onchange="setArchivedQuoteTag('${item.id}', this.value)" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px 6px;font-size:12px;">
@@ -2036,7 +2061,7 @@
     function exportJSON() {
       const backup = {
         app: 'TK_Elektrik_Teklif_ve_Is_Plani',
-        version: 'v17',
+        version: 'v18',
         exportedAt: new Date().toISOString(),
         jobs,
         catalog,

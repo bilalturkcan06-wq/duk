@@ -774,21 +774,6 @@
     let catalog = loadCatalog();
     let customers = loadCustomers();
     let savedQuotes = loadSavedQuotes();
-    let quoteTemplates = loadTemplates();
-
-    function saveJobsToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs)); }
-    function saveQuoteToStorage() { localStorage.setItem(QUOTE_KEY, JSON.stringify(quote)); }
-    function saveCatalogToStorage() { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); updateDatalists(); }
-    function saveCustomersToStorage() { localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers)); updateDatalists(); }
-    function loadSavedQuotes() {
-      try {
-        const raw = localStorage.getItem(SAVED_QUOTES_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch { return []; }
-    }
-    function saveSavedQuotesToStorage() {
-      localStorage.setItem(SAVED_QUOTES_KEY, JSON.stringify(savedQuotes));
-    }
     const DEFAULT_TEMPLATES = [
       {
         id: 'tpl_tarim_solar',
@@ -815,6 +800,21 @@
         notes: 'Fiyatlara KDV dahil değildir. Teklif 7 gün geçerlidir.'
       }
     ];
+    let quoteTemplates = loadTemplates();
+
+    function saveJobsToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs)); }
+    function saveQuoteToStorage() { localStorage.setItem(QUOTE_KEY, JSON.stringify(quote)); }
+    function saveCatalogToStorage() { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); updateDatalists(); }
+    function saveCustomersToStorage() { localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers)); updateDatalists(); }
+    function loadSavedQuotes() {
+      try {
+        const raw = localStorage.getItem(SAVED_QUOTES_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch { return []; }
+    }
+    function saveSavedQuotesToStorage() {
+      localStorage.setItem(SAVED_QUOTES_KEY, JSON.stringify(savedQuotes));
+    }
     function loadTemplates() {
       try {
         const raw = localStorage.getItem(TEMPLATES_KEY);
@@ -2036,7 +2036,7 @@
     function exportJSON() {
       const backup = {
         app: 'TK_Elektrik_Teklif_ve_Is_Plani',
-        version: 'v15',
+        version: 'v16',
         exportedAt: new Date().toISOString(),
         jobs,
         catalog,
